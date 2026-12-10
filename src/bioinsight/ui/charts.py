@@ -300,3 +300,75 @@ def expression_heatmap(data, samples: pd.DataFrame) -> go.Figure:
     _layout(fig, height=max(420, min(1100, 16 * len(z) + 120)))
     fig.update_xaxes(title="Samples (clustered); top strip = group", row=2, col=1)
     return fig
+
+
+# ---------------------------------------------------------------- Phase 7: machine learning
+
+MODEL_COLOURS = {"Baseline (majority class)": "#8A9A95", "Logistic regression": "#167D70",
+                 "Linear SVM": "#C98A12", "Random forest": "#2C6E91"}
+
+
+def metric_dots(folds: pd.DataFrame, metric: str, label: str) -> go.Figure:
+    """Every CV fold as a dot per model, with the mean as a bar-free marker: shows spread, not just averages."""
+    fig = go.Figure()
+    order = [m for m in MODEL_COLOURS if m in set(folds["model"])]
+    for i, name in enumerate(order):
+        part = folds[folds["model"] == name]
+        jitter = np.linspace(-0.15, 0.15, len(part)) if len(part) > 1 else [0]
+        fig.add_trace(go.Scatter(x=part[metric], y=[i + j for j in jitter], mode="markers", name=name,
+                                 marker=dict(color=MODEL_COLOURS[name], size=8, opacity=0.6), showlegend=False,
+                                 hovertemplate=f"{name}<br>{label} %{{x:.3f}}<extra>one fold</extra>"))
+        fig.add_trace(go.Scatter(x=[part[metric].mean()], y=[i], mode="markers", showlegend=False,
+                                 marker=dict(color=MODEL_COLOURS[name], size=16, symbol="line-ns-open",
+                                             line=dict(width=3)),
+                                 hovertemplate=f"{name}<br>mean {label} %{{x:.3f}}<extra></extra>"))
+    fig.update_yaxes(tickvals=list(range(len(order))), ticktext=order, autorange="reversed")
+    fig.add_vline(x=0.5, line_dash="dot", line_color="rgba(100,122,116,0.7)",
+                  annotation_text="chance", annotation_position="top")
+    fig.update_xaxes(range=[min(0.3, folds[metric].min() - 0.05), 1.02])
+    return _layout(fig, height=300, xtitle=f"{label} per cross-validation fold (vertical mark = mean)")
+
+
+def roc_plot(points: pd.DataFrame, auc: pd.Series) -> go.Figure:
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(x=[0, 1], y=[0, 1], mode="lines", name="Chance",
+                             line=dict(color="rgba(100,122,116,0.6)", dash="dot", width=1), hoverinfo="skip"))
+    for name, colour in MODEL_COLOURS.items():
+        part = points[points["model"] == name]
+        if part.empty or name.startswith("Baseline"):
+            continue
+        fig.add_trace(go.Scatter(x=part["fpr"], y=part["tpr"], mode="lines", name=f"{name} (AUC {auc[name]:.3f})",
+                                 line=dict(color=colour, width=2, shape="hv"),
+                                 hovertemplate="false positive rate %{x:.2f}<br>true positive rate %{y:.2f}"
+                                               f"<extra>{name}</extra>"))
+    fig.update_xaxes(range=[-0.01, 1.01], constrain="domain")
+    fig.update_yaxes(range=[-0.01, 1.01], constrain="domain")
+    return _layout(fig, height=480, xtitle="False positive rate (normal called tumour)",
+                   ytitle="True positive rate (tumour found)")
+
+
+def confusion_plot(matrix: list[list[int]]) -> go.Figure:
+    z = np.array(matrix)
+    text = [[f"{z[0][0]}<br>normal correctly called normal", f"{z[0][1]}<br>normal called tumour"],
+            [f"{z[1][0]}<br>tumour missed", f"{z[1][1]}<br>tumour correctly found"]]
+    fig = go.Figure(go.Heatmap(z=z, x=["Predicted normal", "Predicted tumour"], y=["Actually normal", "Actually tumour"],
+                               colorscale=SEQUENTIAL[:5], showscale=False, text=text, texttemplate="%{text}",
+                               textfont=dict(size=13), hoverinfo="skip"))
+    fig.update_yaxes(autorange="reversed")
+    return _layout(fig, height=300)
+
+
+def importance_bar(imp: pd.DataFrame, title: str) -> go.Figure:
+    c = colours()
+    imp = imp.iloc[::-1]
+    if "weight" in imp:
+        col = [c["Tumour"] if w > 0 else c["Normal"] for w in imp["weight"]]
+        x = imp["weight"]
+        xt = "Model weight (positive pushes towards tumour)"
+    else:
+        col = SEQUENTIAL[4]
+        x = imp["importance"]
+        xt = "Importance (share of the forest's splitting gain)"
+    fig = go.Figure(go.Bar(x=x, y=list(imp.index), orientation="h", marker_color=col,
+                           hovertemplate="%{y}: %{x:.3f}<extra></extra>"))
+    return _layout(fig, height=max(320, 22 * len(imp) + 80), xtitle=xt, title=title)

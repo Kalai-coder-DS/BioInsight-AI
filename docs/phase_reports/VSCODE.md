@@ -35,6 +35,7 @@ cd C:\Users\Kalai\Downloads\working_area\bioinsight-ai
 .\.venv\Scripts\python.exe scripts\download_data.py        # Phase 3: download GEO files
 .\.venv\Scripts\python.exe scripts\preprocess.py           # Phase 3: clean and validate data
 .\.venv\Scripts\python.exe scripts\run_statistics.py       # Phase 5: test every gene, save results
+.\.venv\Scripts\python.exe scripts\train_models.py         # Phase 7: train, validate and save models
 ```
 
 Stop the app with **Ctrl+C** in the terminal.
@@ -50,6 +51,7 @@ Open **Run and Debug** (Ctrl+Shift+D), choose a configuration from the list, and
 | Download GEO data (Phase 3) | Runs `scripts/download_data.py` |
 | Preprocess data (Phase 3) | Runs `scripts/preprocess.py` |
 | Run statistics (Phase 5) | Runs `scripts/run_statistics.py` |
+| Train models (Phase 7) | Runs `scripts/train_models.py` |
 | Run all tests | Runs pytest |
 
 ## Testing panel

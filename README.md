@@ -20,7 +20,8 @@ with technical detail on demand.
 | 4 | Exploratory data analysis | Complete |
 | 5 | Statistical analysis | Complete |
 | 6 | Gene expression intelligence | Complete |
-| 7 to 12 | ML, interpretation, dashboard, QA, deployment, docs | Planned |
+| 7 | Machine learning | Complete |
+| 8 to 12 | Interpretation, dashboard, QA, deployment, docs | Planned |
 
 ## Quick start (Windows, PowerShell)
 
@@ -54,7 +55,7 @@ bioinsight-ai/
 ├── app.py                 # entry point and page navigation
 ├── app_pages/                 # one file per dashboard page
 ├── src/bioinsight/        # reusable Python package (config, environment, ui, later: data, stats, ml)
-├── scripts/               # check_environment, download_data, preprocess (later: train)
+├── scripts/               # check_environment, download_data, preprocess, run_statistics, train_models
 ├── tests/                 # pytest suite
 ├── data/raw, data/processed, models/, results/, logs/   # generated locally, not committed
 ├── docs/                  # phase reports and screenshots

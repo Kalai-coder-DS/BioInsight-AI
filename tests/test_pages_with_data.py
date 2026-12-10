@@ -41,7 +41,7 @@ def synthetic_project(tmp_path, monkeypatch):
     return tmp_path
 
 
-@pytest.mark.parametrize("page", ["app_pages/eda.py", "app_pages/data_processing.py", "app_pages/home.py", "app_pages/statistics.py", "app_pages/gene_explorer.py"])
+@pytest.mark.parametrize("page", ["app_pages/eda.py", "app_pages/data_processing.py", "app_pages/home.py", "app_pages/statistics.py", "app_pages/gene_explorer.py", "app_pages/machine_learning.py"])
 def test_page_renders_with_data(synthetic_project, page):
     at = AppTest.from_file(str(ROOT / page), default_timeout=60).run()
     assert not at.exception, at.exception
@@ -76,3 +76,12 @@ def test_gene_explorer_interactions(synthetic_project):
     genes_used = next(r for r in at.radio if r.label == "Genes used")
     genes_used.set_value(genes_used.options[1]).run()       # circular clustering option
     assert not at.exception
+
+
+def test_ml_page_train_button_then_results(synthetic_project):
+    at = AppTest.from_file(str(ROOT / "app_pages/machine_learning.py"), default_timeout=180).run()
+    assert not at.exception
+    at.button[0].click().run()
+    assert not at.exception
+    at = AppTest.from_file(str(ROOT / "app_pages/machine_learning.py"), default_timeout=60).run()
+    assert not at.exception and len(at.tabs) == 6

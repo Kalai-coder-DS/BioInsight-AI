@@ -46,6 +46,14 @@
       "console": "integratedTerminal"
     },
     {
+      "name": "Train models (Phase 7)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/train_models.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
       "name": "Run all tests",
       "type": "debugpy",
       "request": "launch",
