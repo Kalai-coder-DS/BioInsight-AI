@@ -153,6 +153,10 @@ publishes a `cp312 win_amd64` wheel. Please report any error you see.
 - [x] No API key needed; optional LLM disabled by default
 - [x] No dataset loaded and no results claimed
 
+## VS Code
+
+See [VSCODE.md](VSCODE.md) for opening the project, selecting the `.venv` interpreter, terminal commands and the F5 run configurations (added in Phase 3).
+
 ## 12. Completion status
 
 Phase 2 is complete. Next is Phase 3: download GSE19804 and GSE10072, parse metadata and probes,

@@ -16,7 +16,8 @@ with technical detail on demand.
 | --- | --- | --- |
 | 1 | Project planning and scientific research | Complete |
 | 2 | Environment and project architecture | Complete |
-| 3 to 12 | Data, EDA, statistics, gene intelligence, ML, interpretation, dashboard, QA, deployment, docs | Planned |
+| 3 | Data acquisition and processing | Code complete; awaiting first real-data run |
+| 4 to 12 | EDA, statistics, gene intelligence, ML, interpretation, dashboard, QA, deployment, docs | Planned |
 
 ## Quick start (Windows, PowerShell)
 
@@ -31,11 +32,17 @@ pip install -r requirements-dev.txt
 pip install -e .
 python scripts\check_environment.py
 python -m pytest
+python scripts\download_data.py
+python scripts\preprocess.py
 streamlit run app.py
 ```
 
 If PowerShell blocks activation, run once:
 `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`.
+
+## Working in VS Code
+
+Open the `bioinsight-ai` folder in VS Code (File > Open Folder), use **Terminal > New Terminal** for the commands above, and press **F5** to run the app with the "Run BioInsight AI (Streamlit)" configuration. Full guide: [docs/phase_reports/VSCODE.md](docs/phase_reports/VSCODE.md).
 
 ## Project layout
 
@@ -44,7 +51,7 @@ bioinsight-ai/
 ├── app.py                 # entry point and page navigation
 ├── pages/                 # one file per dashboard page
 ├── src/bioinsight/        # reusable Python package (config, environment, ui, later: data, stats, ml)
-├── scripts/               # command-line tools (environment check; later: download, preprocess, train)
+├── scripts/               # check_environment, download_data, preprocess (later: train)
 ├── tests/                 # pytest suite
 ├── data/raw, data/processed, models/, results/, logs/   # generated locally, not committed
 ├── docs/                  # phase reports and screenshots

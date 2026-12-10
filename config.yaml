@@ -3,7 +3,7 @@
 
 project:
   name: BioInsight AI
-  version: 0.2.0            # 0.<phase>.0 while in development
+  version: 0.3.0            # 0.<phase>.0 while in development
   random_seed: 42           # used by every random step (CV splits, models)
 
 python:
@@ -22,11 +22,33 @@ datasets:
     platform: GPL570
     description: NSCLC tumour vs paired adjacent normal lung tissue, never-smoking women, Taiwan
     series_matrix_url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE19nnn/GSE19804/matrix/GSE19804_series_matrix.txt.gz
+    annotation_urls:        # tried in order; the first that downloads is used
+      - https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPL570nnn/GPL570/annot/GPL570.annot.gz
+      - https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL570&targ=self&form=text&view=data
+    labels: &label_rules
+      # Each sample's title, source name and characteristics are searched.
+      # Normal is checked FIRST so that text like "non-tumor" or "adjacent normal" is never read as tumour.
+      normal_pattern: "normal|non[- ]?tumou?r|adjacent|non[- ]?involved|uninvolved"
+      tumour_pattern: "tumou?r|cancer|carcinoma|adenocarcinoma|nsclc"
+      patient_id_pattern: "(\\d+)"   # first number in the sample title links tumour and normal pairs
   validation:
     accession: GSE10072
     platform: GPL96
     description: Lung adenocarcinoma and non-tumour lung tissue, EAGLE study, Italy
     series_matrix_url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10072/matrix/GSE10072_series_matrix.txt.gz
+    annotation_urls:
+      - https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPL96nnn/GPL96/annot/GPL96.annot.gz
+      - https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL96&targ=self&form=text&view=data
+    labels: *label_rules
+
+preprocessing:
+  max_missing_fraction: 0.2     # probes missing in more than 20% of samples are removed
+  collapse_method: max_mean     # one probe per gene: the probe with the highest mean expression
+  drop_control_probes: true     # Affymetrix AFFX- quality-control probes are not genes
+
+download:
+  timeout_seconds: 120
+  retries: 3
 
 analysis:
   fdr_alpha: 0.05           # Benjamini-Hochberg false discovery rate threshold

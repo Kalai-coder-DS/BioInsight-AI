@@ -1,0 +1,52 @@
+# Working in VS Code (Windows)
+
+## One-time setup
+
+1. Install [VS Code](https://code.visualstudio.com/) and Python 3.12+ from python.org (tick "Add python.exe to PATH").
+2. **File > Open Folder...** and choose the `bioinsight-ai` folder (the one that holds `app.py`).
+3. Accept the prompt to install the recommended extensions (Python, Python Debugger, Pylance).
+4. Open a terminal: **Terminal > New Terminal** (it opens in the project folder, PowerShell).
+5. Create the environment and install everything:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements-dev.txt
+pip install -e .
+```
+
+6. **Ctrl+Shift+P > Python: Select Interpreter** and pick `.venv\Scripts\python.exe`
+   (the project settings already point to it, so it is usually selected for you).
+
+Each time you open a new terminal, VS Code activates `.venv` automatically; if the prompt
+does not start with `(.venv)`, run `.\.venv\Scripts\Activate.ps1`.
+
+## Everyday commands (VS Code terminal)
+
+```powershell
+python scripts\check_environment.py   # verify Python and packages
+python -m pytest                      # run all tests
+streamlit run app.py                  # start the app at http://localhost:8501
+python scripts\download_data.py       # Phase 3: download GEO files
+python scripts\preprocess.py          # Phase 3: clean and validate data
+```
+
+Stop the app with **Ctrl+C** in the terminal.
+
+## Run and debug buttons
+
+Open **Run and Debug** (Ctrl+Shift+D), choose a configuration from the list, and press **F5**:
+
+| Configuration | What it does |
+| --- | --- |
+| Run BioInsight AI (Streamlit) | Starts the app with the debugger attached (breakpoints work in pages and src) |
+| Check environment | Runs `scripts/check_environment.py` |
+| Download GEO data (Phase 3) | Runs `scripts/download_data.py` |
+| Preprocess data (Phase 3) | Runs `scripts/preprocess.py` |
+| Run all tests | Runs pytest |
+
+## Testing panel
+
+Open the **Testing** view (flask icon). Tests are discovered from `tests/`; click the play icon to
+run all tests or one test. If nothing appears, run **Python: Configure Tests**, choose pytest and `tests`.

@@ -24,6 +24,9 @@ PAGES = {
     "Overview": [
         st.Page("pages/home.py", title="Home", icon=":material/home:", default=True),
     ],
+    "Data": [
+        st.Page("pages/data_processing.py", title="Data processing report", icon=":material/fact_check:"),
+    ],
     "Reference": [
         st.Page("pages/about.py", title="About and limitations", icon=":material/info:"),
     ],

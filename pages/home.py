@@ -6,6 +6,7 @@ import pandas as pd
 import streamlit as st
 
 from bioinsight.config import get_settings
+from bioinsight.data.preprocess import load_report
 from bioinsight.environment import check_packages, python_ok, python_version
 from bioinsight.ui.theme import apply_theme, explain, hero, kpi_card
 
@@ -36,14 +37,19 @@ with c1:
 with c2:
     kpi_card("Validation dataset", settings.validation_dataset.accession, "Independent cohort for testing")
 with c3:
-    raw_files = [p for p in settings.paths["raw_data"].glob("*") if p.name != ".gitkeep"]
-    kpi_card("Data downloaded", "Yes" if raw_files else "Not yet", "Download script arrives in Phase 3")
+    report = load_report(settings.paths["processed_data"], settings.primary_dataset.accession)
+    if report:
+        kpi_card("Data processed", "Yes", f"{report['samples_total']} samples, {report['genes']:,} genes")
+    else:
+        kpi_card("Data processed", "Not yet", "Run download_data.py, then preprocess.py")
 
 st.subheader("Build progress")
 phases = [
     ("1", "Project planning and scientific research", "Complete"),
     ("2", "Environment and project architecture", "Complete"),
-    ("3", "Data acquisition and processing", "Planned"),
+    ("3", "Data acquisition and processing",
+     "Complete" if load_report(settings.paths["processed_data"], settings.primary_dataset.accession)
+     else "Code ready; run the download and preprocess scripts"),
     ("4", "Exploratory data analysis", "Planned"),
     ("5", "Statistical analysis", "Planned"),
     ("6", "Gene expression intelligence", "Planned"),

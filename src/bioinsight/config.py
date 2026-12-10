@@ -6,6 +6,7 @@ twice and the project behaves the same on Windows, macOS and Linux.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -17,10 +18,20 @@ PROJECT_ROOT: Path = Path(__file__).resolve().parents[2]
 CONFIG_FILE: Path = PROJECT_ROOT / "config.yaml"
 
 REQUIRED_PATH_KEYS = ("raw_data", "processed_data", "models", "results", "logs")
+COLLAPSE_METHODS = ("max_mean", "mean")
 
 
 class ConfigError(ValueError):
     """Raised when config.yaml is missing or malformed."""
+
+
+@dataclass(frozen=True)
+class LabelRules:
+    """Regular expressions that turn GEO sample text into Tumour/Normal labels."""
+
+    normal_pattern: str
+    tumour_pattern: str
+    patient_id_pattern: str
 
 
 @dataclass(frozen=True)
@@ -29,6 +40,21 @@ class DatasetInfo:
     platform: str
     description: str
     series_matrix_url: str
+    annotation_urls: tuple[str, ...]
+    labels: LabelRules
+
+
+@dataclass(frozen=True)
+class PreprocessingSettings:
+    max_missing_fraction: float
+    collapse_method: str
+    drop_control_probes: bool
+
+
+@dataclass(frozen=True)
+class DownloadSettings:
+    timeout_seconds: int
+    retries: int
 
 
 @dataclass(frozen=True)
@@ -40,6 +66,8 @@ class Settings:
     paths: dict[str, Path]
     primary_dataset: DatasetInfo
     validation_dataset: DatasetInfo
+    preprocessing: PreprocessingSettings
+    download: DownloadSettings
     fdr_alpha: float
     min_abs_log2_fold_change: float
     cv_folds: int
@@ -54,12 +82,31 @@ def _require(mapping: dict[str, Any], key: str, where: str) -> Any:
     return mapping[key]
 
 
+def _label_rules(section: dict[str, Any], where: str) -> LabelRules:
+    rules = LabelRules(
+        normal_pattern=str(_require(section, "normal_pattern", where)),
+        tumour_pattern=str(_require(section, "tumour_pattern", where)),
+        patient_id_pattern=str(_require(section, "patient_id_pattern", where)),
+    )
+    for name in ("normal_pattern", "tumour_pattern", "patient_id_pattern"):
+        try:
+            re.compile(getattr(rules, name))
+        except re.error as exc:
+            raise ConfigError(f"{where}.{name} is not a valid regular expression: {exc}") from exc
+    return rules
+
+
 def _dataset(section: dict[str, Any], where: str) -> DatasetInfo:
+    urls = _require(section, "annotation_urls", where)
+    if not isinstance(urls, list) or not urls:
+        raise ConfigError(f"{where}.annotation_urls must be a non-empty list of URLs.")
     return DatasetInfo(
         accession=str(_require(section, "accession", where)),
         platform=str(_require(section, "platform", where)),
         description=str(_require(section, "description", where)),
         series_matrix_url=str(_require(section, "series_matrix_url", where)),
+        annotation_urls=tuple(str(u) for u in urls),
+        labels=_label_rules(_require(section, "labels", where), f"{where}.labels"),
     )
 
 
@@ -94,6 +141,15 @@ def parse_settings(data: dict[str, Any], root: Path = PROJECT_ROOT) -> Settings:
     if cv_folds < 2:
         raise ConfigError("analysis.cv_folds must be at least 2.")
 
+    prep = _require(data, "preprocessing", "top level")
+    max_missing = float(_require(prep, "max_missing_fraction", "preprocessing"))
+    if not 0 <= max_missing < 1:
+        raise ConfigError("preprocessing.max_missing_fraction must be in [0, 1).")
+    collapse = str(_require(prep, "collapse_method", "preprocessing"))
+    if collapse not in COLLAPSE_METHODS:
+        raise ConfigError(f"preprocessing.collapse_method must be one of {COLLAPSE_METHODS}.")
+    dl = _require(data, "download", "top level")
+
     return Settings(
         name=str(_require(project, "name", "project")),
         version=str(_require(project, "version", "project")),
@@ -102,6 +158,15 @@ def parse_settings(data: dict[str, Any], root: Path = PROJECT_ROOT) -> Settings:
         paths=paths,
         primary_dataset=_dataset(_require(datasets, "primary", "datasets"), "datasets.primary"),
         validation_dataset=_dataset(_require(datasets, "validation", "datasets"), "datasets.validation"),
+        preprocessing=PreprocessingSettings(
+            max_missing_fraction=max_missing,
+            collapse_method=collapse,
+            drop_control_probes=bool(_require(prep, "drop_control_probes", "preprocessing")),
+        ),
+        download=DownloadSettings(
+            timeout_seconds=int(_require(dl, "timeout_seconds", "download")),
+            retries=max(1, int(_require(dl, "retries", "download"))),
+        ),
         fdr_alpha=fdr_alpha,
         min_abs_log2_fold_change=float(_require(analysis, "min_abs_log2_fold_change", "analysis")),
         cv_folds=cv_folds,
@@ -119,6 +184,15 @@ def get_settings(config_file: Path = CONFIG_FILE) -> Settings:
     with config_file.open("r", encoding="utf-8") as fh:
         data = yaml.safe_load(fh)
     return parse_settings(data, root=config_file.parent)
+
+
+def dataset_by_key(settings: Settings, key: str) -> DatasetInfo:
+    """Return the dataset for 'primary' or 'validation'."""
+    if key == "primary":
+        return settings.primary_dataset
+    if key == "validation":
+        return settings.validation_dataset
+    raise ValueError(f"Unknown dataset key '{key}'. Use 'primary' or 'validation'.")
 
 
 def ensure_directories(settings: Settings | None = None) -> list[Path]:
