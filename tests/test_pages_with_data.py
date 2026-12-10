@@ -1,0 +1,56 @@
+"""Run the data pages against SYNTHETIC processed files in a temporary project folder.
+
+The synthetic files use the real accession names only so the pages find them; they live
+in pytest's temporary directory and never touch the real data/ folder.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+from streamlit.testing.v1 import AppTest
+
+from tests.test_eda import synthetic
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture()
+def synthetic_project(tmp_path, monkeypatch):
+    shutil.copy(ROOT / "config.yaml", tmp_path / "config.yaml")
+    processed = tmp_path / "data" / "processed"
+    processed.mkdir(parents=True)
+    for acc, n in (("GSE19804", 12), ("GSE10072", 8)):
+        genes, samples = synthetic(n_genes=400, n_patients=n)
+        genes.to_parquet(processed / f"{acc}_expression_genes.parquet")
+        samples.assign(title="SYNTHETIC", label_evidence="synthetic").to_parquet(
+            processed / f"{acc}_samples.parquet")
+        report = {"samples_total": len(samples), "samples_by_label": {"Normal": n, "Tumour": n},
+                  "genes": 400, "probes_in_matrix": 500, "missing_values_total": 0, "warnings": [],
+                  "notes": ["SYNTHETIC test report"], "pairing": {"patients": n, "complete_pairs": n},
+                  "duplicate_probe_ids": 0, "identical_sample_pairs": [], "value_range_before": [2.0, 14.0],
+                  "log2_applied": False, "log2_rule": "synthetic", "probes_removed_missing": 0,
+                  "annotation_probes": 500, "annotation_no_symbol": 50, "annotation_multi_symbol": 50,
+                  "probes_mapped": 400}
+        (processed / f"{acc}_qc_report.json").write_text(json.dumps(report))
+    monkeypatch.setenv("BIOINSIGHT_CONFIG", str(tmp_path / "config.yaml"))
+    monkeypatch.chdir(ROOT)
+    return tmp_path
+
+
+@pytest.mark.parametrize("page", ["app_pages/eda.py", "app_pages/data_processing.py", "app_pages/home.py"])
+def test_page_renders_with_data(synthetic_project, page):
+    at = AppTest.from_file(str(ROOT / page), default_timeout=60).run()
+    assert not at.exception, at.exception
+
+
+def test_eda_validation_dataset_and_controls(synthetic_project):
+    at = AppTest.from_file(str(ROOT / "app_pages/eda.py"), default_timeout=60).run()
+    at.radio[0].set_value(at.radio[0].options[1]).run()
+    assert not at.exception
+    at.toggle[1].set_value(True).run()   # scale genes
+    assert not at.exception
+    assert len(at.tabs) == 5

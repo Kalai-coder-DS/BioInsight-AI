@@ -24,12 +24,16 @@ does not start with `(.venv)`, run `.\.venv\Scripts\Activate.ps1`.
 
 ## Everyday commands (VS Code terminal)
 
+Always call the project's own Python explicitly. On some laptops plain `python` opens a
+different Python (for example one installed by MGLTools), which does not have the project's packages.
+
 ```powershell
-python scripts\check_environment.py   # verify Python and packages
-python -m pytest                      # run all tests
-streamlit run app.py                  # start the app at http://localhost:8501
-python scripts\download_data.py       # Phase 3: download GEO files
-python scripts\preprocess.py          # Phase 3: clean and validate data
+cd C:\Users\Kalai\Downloads\working_area\bioinsight-ai
+.\.venv\Scripts\python.exe scripts\check_environment.py   # verify Python and packages
+.\.venv\Scripts\python.exe -m pytest                       # run all tests
+.\.venv\Scripts\python.exe -m streamlit run app.py         # start the app at http://localhost:8501
+.\.venv\Scripts\python.exe scripts\download_data.py        # Phase 3: download GEO files
+.\.venv\Scripts\python.exe scripts\preprocess.py           # Phase 3: clean and validate data
 ```
 
 Stop the app with **Ctrl+C** in the terminal.

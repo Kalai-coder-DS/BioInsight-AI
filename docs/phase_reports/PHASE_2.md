@@ -34,7 +34,7 @@ series-matrix files with pandas and `requests` instead, which is fewer dependenc
 ```text
 bioinsight-ai/
 ├── app.py
-├── pages/
+├── app_pages/
 │   ├── home.py
 │   └── about.py
 ├── src/bioinsight/
@@ -77,8 +77,8 @@ bioinsight-ai/
 | `src/bioinsight/logging_utils.py` | Shared console and file logging |
 | `src/bioinsight/ui/theme.py` | Palette, hero banner, KPI cards, "What am I looking at?" panel |
 | `app.py` | Page config, sidebar, navigation |
-| `pages/home.py` | Overview, dataset cards, build progress, live environment check |
-| `pages/about.py` | Intended use, data sources, limitations |
+| `app_pages/home.py` | Overview, dataset cards, build progress, live environment check |
+| `app_pages/about.py` | Intended use, data sources, limitations |
 | `scripts/check_environment.py` | Terminal check with exit code |
 | `tests/*.py` | 34 tests: config validation, environment, page smoke tests |
 

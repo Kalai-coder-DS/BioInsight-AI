@@ -16,8 +16,9 @@ with technical detail on demand.
 | --- | --- | --- |
 | 1 | Project planning and scientific research | Complete |
 | 2 | Environment and project architecture | Complete |
-| 3 | Data acquisition and processing | Code complete; awaiting first real-data run |
-| 4 to 12 | EDA, statistics, gene intelligence, ML, interpretation, dashboard, QA, deployment, docs | Planned |
+| 3 | Data acquisition and processing | Complete (GSE19804: 60 tumour + 60 normal, 60 pairs; GSE10072: 58 tumour + 49 normal) |
+| 4 | Exploratory data analysis | Complete |
+| 5 to 12 | Statistics, gene intelligence, ML, interpretation, dashboard, QA, deployment, docs | Planned |
 
 ## Quick start (Windows, PowerShell)
 
@@ -49,7 +50,7 @@ Open the `bioinsight-ai` folder in VS Code (File > Open Folder), use **Terminal 
 ```text
 bioinsight-ai/
 ├── app.py                 # entry point and page navigation
-├── pages/                 # one file per dashboard page
+├── app_pages/                 # one file per dashboard page
 ├── src/bioinsight/        # reusable Python package (config, environment, ui, later: data, stats, ml)
 ├── scripts/               # check_environment, download_data, preprocess (later: train)
 ├── tests/                 # pytest suite

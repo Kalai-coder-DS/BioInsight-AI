@@ -22,13 +22,16 @@ ensure_directories(settings)
 
 PAGES = {
     "Overview": [
-        st.Page("pages/home.py", title="Home", icon=":material/home:", default=True),
+        st.Page("app_pages/home.py", title="Home", icon=":material/home:", default=True),
     ],
     "Data": [
-        st.Page("pages/data_processing.py", title="Data processing report", icon=":material/fact_check:"),
+        st.Page("app_pages/data_processing.py", title="Data processing report", icon=":material/fact_check:"),
+    ],
+    "Analysis": [
+        st.Page("app_pages/eda.py", title="Exploratory analysis", icon=":material/insights:"),
     ],
     "Reference": [
-        st.Page("pages/about.py", title="About and limitations", icon=":material/info:"),
+        st.Page("app_pages/about.py", title="About and limitations", icon=":material/info:"),
     ],
 }
 

@@ -32,7 +32,7 @@ normal labels produces an identical gene table.
 ```text
 bioinsight-ai/
 ├── .vscode/                     NEW  settings.json, launch.json, extensions.json
-├── pages/data_processing.py     NEW  Data processing report page
+├── app_pages/data_processing.py     NEW  Data processing report page
 ├── scripts/download_data.py     NEW
 ├── scripts/preprocess.py        NEW
 ├── src/bioinsight/data/         NEW
@@ -56,8 +56,8 @@ bioinsight-ai/
 | `src/bioinsight/config.py` | Validates the new settings (regex patterns compile, thresholds in range) |
 | `src/bioinsight/data/*.py` | New download, parsing, annotation, labelling, preprocessing and cached-loading modules |
 | `scripts/download_data.py`, `scripts/preprocess.py` | Command-line tools with clear `[ OK ]` / `[FAIL]` output and exit codes |
-| `pages/data_processing.py` | Shows counts, every cleaning step, warnings, the labelled sample table and file checksums; friendly empty state before data exists |
-| `pages/home.py`, `app.py` | Home card and phase table read the real QC report; new page registered |
+| `app_pages/data_processing.py` | Shows counts, every cleaning step, warnings, the labelled sample table and file checksums; friendly empty state before data exists |
+| `app_pages/home.py`, `app.py` | Home card and phase table read the real QC report; new page registered |
 | `.gitignore` | VS Code project settings are now kept in Git |
 | `tests/*` | 31 new tests |
 

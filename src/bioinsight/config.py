@@ -6,6 +6,7 @@ twice and the project behaves the same on Windows, macOS and Linux.
 
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass
 from functools import lru_cache
@@ -176,9 +177,22 @@ def parse_settings(data: dict[str, Any], root: Path = PROJECT_ROOT) -> Settings:
     )
 
 
-@lru_cache(maxsize=1)
-def get_settings(config_file: Path = CONFIG_FILE) -> Settings:
-    """Read config.yaml once per process and return validated settings."""
+CONFIG_ENV_VAR = "BIOINSIGHT_CONFIG"
+
+
+def get_settings(config_file: Path | None = None) -> Settings:
+    """Return validated settings from config.yaml.
+
+    The BIOINSIGHT_CONFIG environment variable can point to another config file;
+    tests use this to run pages against small synthetic data in a temporary folder.
+    """
+    if config_file is None:
+        config_file = Path(os.environ.get(CONFIG_ENV_VAR, CONFIG_FILE))
+    return _load_settings(Path(config_file).resolve())
+
+
+@lru_cache(maxsize=4)
+def _load_settings(config_file: Path) -> Settings:
     if not config_file.exists():
         raise ConfigError(f"Could not find {config_file}. Run commands from the project folder.")
     with config_file.open("r", encoding="utf-8") as fh:
