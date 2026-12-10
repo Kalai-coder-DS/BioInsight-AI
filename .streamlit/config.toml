@@ -1,0 +1,43 @@
+# Streamlit configuration for BioInsight AI.
+# Palette: Scientific Emerald + Arctic Teal. Users can switch light/dark in
+# the app menu (top right, Settings > Theme).
+
+[server]
+headless = false
+runOnSave = false
+maxUploadSize = 50          # MB; uploaded datasets larger than this are rejected
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+font = "sans-serif"
+baseRadius = "medium"
+chartCategoricalColors = ["#167D70", "#F17C70", "#F2B84B", "#5BC6AC", "#102D2B", "#647A74"]
+
+[theme.light]
+primaryColor = "#167D70"
+backgroundColor = "#F5F9F7"
+secondaryBackgroundColor = "#E8F3EF"
+textColor = "#18332F"
+borderColor = "#CFE3DC"
+
+[theme.light.sidebar]
+backgroundColor = "#102D2B"
+secondaryBackgroundColor = "#167D70"
+textColor = "#E8F3EF"
+
+[theme.dark]
+primaryColor = "#5BC6AC"
+backgroundColor = "#0B1F1E"
+secondaryBackgroundColor = "#102D2B"
+textColor = "#E8F3EF"
+borderColor = "#24504B"
+
+[theme.dark.sidebar]
+backgroundColor = "#081716"
+secondaryBackgroundColor = "#102D2B"
+textColor = "#E8F3EF"

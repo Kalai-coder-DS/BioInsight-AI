@@ -1,0 +1,38 @@
+# BioInsight AI project settings.
+# All paths are relative to the project root (the folder that holds this file).
+
+project:
+  name: BioInsight AI
+  version: 0.2.0            # 0.<phase>.0 while in development
+  random_seed: 42           # used by every random step (CV splits, models)
+
+python:
+  minimum_version: "3.12"
+
+paths:
+  raw_data: data/raw
+  processed_data: data/processed
+  models: models
+  results: results
+  logs: logs
+
+datasets:
+  primary:
+    accession: GSE19804
+    platform: GPL570
+    description: NSCLC tumour vs paired adjacent normal lung tissue, never-smoking women, Taiwan
+    series_matrix_url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE19nnn/GSE19804/matrix/GSE19804_series_matrix.txt.gz
+  validation:
+    accession: GSE10072
+    platform: GPL96
+    description: Lung adenocarcinoma and non-tumour lung tissue, EAGLE study, Italy
+    series_matrix_url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE10nnn/GSE10072/matrix/GSE10072_series_matrix.txt.gz
+
+analysis:
+  fdr_alpha: 0.05           # Benjamini-Hochberg false discovery rate threshold
+  min_abs_log2_fold_change: 1.0
+  cv_folds: 5               # patient-grouped cross-validation folds
+
+llm:
+  enabled: false            # optional; the app never needs an API key to work
+  api_key_env_var: BIOINSIGHT_LLM_API_KEY

@@ -1,0 +1,42 @@
+"""BioInsight AI entry point.
+
+Run with:  streamlit run app.py
+Pages are registered here; later phases add their pages to PAGES.
+"""
+
+from __future__ import annotations
+
+import streamlit as st
+
+from bioinsight.config import ensure_directories, get_settings
+
+st.set_page_config(
+    page_title="BioInsight AI",
+    page_icon=":material/biotech:",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+settings = get_settings()
+ensure_directories(settings)
+
+PAGES = {
+    "Overview": [
+        st.Page("pages/home.py", title="Home", icon=":material/home:", default=True),
+    ],
+    "Reference": [
+        st.Page("pages/about.py", title="About and limitations", icon=":material/info:"),
+    ],
+}
+
+with st.sidebar:
+    st.markdown(f"### {settings.name}")
+    st.caption("Transforming Genomic Data into Understandable Biological Insights")
+
+navigation = st.navigation(PAGES)
+
+with st.sidebar:
+    st.divider()
+    st.caption(f"Version {settings.version} · research and education only, not for diagnosis")
+
+navigation.run()
