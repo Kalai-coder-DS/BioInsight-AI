@@ -36,6 +36,7 @@ cd C:\Users\Kalai\Downloads\working_area\bioinsight-ai
 .\.venv\Scripts\python.exe scripts\preprocess.py           # Phase 3: clean and validate data
 .\.venv\Scripts\python.exe scripts\run_statistics.py       # Phase 5: test every gene, save results
 .\.venv\Scripts\python.exe scripts\train_models.py         # Phase 7: train, validate and save models
+.\.venv\Scripts\python.exe scripts\interpret.py             # Phase 8: write the plain-language interpretation report
 ```
 
 Stop the app with **Ctrl+C** in the terminal.
@@ -52,6 +53,7 @@ Open **Run and Debug** (Ctrl+Shift+D), choose a configuration from the list, and
 | Preprocess data (Phase 3) | Runs `scripts/preprocess.py` |
 | Run statistics (Phase 5) | Runs `scripts/run_statistics.py` |
 | Train models (Phase 7) | Runs `scripts/train_models.py` |
+| Write interpretation report (Phase 8) | Runs `scripts/interpret.py` |
 | Run all tests | Runs pytest |
 
 ## Testing panel

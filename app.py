@@ -33,6 +33,9 @@ PAGES = {
         st.Page("app_pages/gene_explorer.py", title="Gene expression explorer", icon=":material/genetics:"),
         st.Page("app_pages/machine_learning.py", title="Machine learning", icon=":material/model_training:"),
     ],
+    "Insights": [
+        st.Page("app_pages/interpretation.py", title="AI interpretation", icon=":material/lightbulb:"),
+    ],
     "Reference": [
         st.Page("app_pages/about.py", title="About and limitations", icon=":material/info:"),
     ],

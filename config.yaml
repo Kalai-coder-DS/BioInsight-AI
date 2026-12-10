@@ -3,7 +3,7 @@
 
 project:
   name: BioInsight AI
-  version: 0.7.0            # 0.<phase>.0 while in development
+  version: 0.8.0            # 0.<phase>.0 while in development
   random_seed: 42           # used by every random step (CV splits, models)
 
 python:

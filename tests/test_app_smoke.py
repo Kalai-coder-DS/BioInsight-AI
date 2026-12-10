@@ -10,7 +10,8 @@ from streamlit.testing.v1 import AppTest
 ROOT = Path(__file__).resolve().parents[1]
 
 
-@pytest.mark.parametrize("page", ["app_pages/home.py", "app_pages/about.py", "app_pages/data_processing.py"])
+@pytest.mark.parametrize("page", ["app_pages/home.py", "app_pages/about.py", "app_pages/data_processing.py",
+                                  "app_pages/interpretation.py"])
 def test_page_runs_without_errors(page, monkeypatch):
     monkeypatch.chdir(ROOT)
     at = AppTest.from_file(str(ROOT / page), default_timeout=30).run()

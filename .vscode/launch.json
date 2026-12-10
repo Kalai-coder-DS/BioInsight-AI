@@ -54,6 +54,14 @@
       "console": "integratedTerminal"
     },
     {
+      "name": "Write interpretation report (Phase 8)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/interpret.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
       "name": "Run all tests",
       "type": "debugpy",
       "request": "launch",

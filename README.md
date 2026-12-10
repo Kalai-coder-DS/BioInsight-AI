@@ -21,7 +21,8 @@ with technical detail on demand.
 | 5 | Statistical analysis | Complete |
 | 6 | Gene expression intelligence | Complete |
 | 7 | Machine learning | Complete |
-| 8 to 12 | Interpretation, dashboard, QA, deployment, docs | Planned |
+| 8 | AI-powered interpretation (evidence-linked, number-checked; optional Claude rewording) | Complete |
+| 9 to 12 | Dashboard, QA, deployment, docs | Planned |
 
 ## Quick start (Windows, PowerShell)
 
@@ -47,6 +48,19 @@ If PowerShell blocks activation, run once:
 ## Working in VS Code
 
 Open the `bioinsight-ai` folder in VS Code (File > Open Folder), use **Terminal > New Terminal** for the commands above, and press **F5** to run the app with the "Run BioInsight AI (Streamlit)" configuration. Full guide: [docs/phase_reports/VSCODE.md](docs/phase_reports/VSCODE.md).
+
+## Optional: AI rewording
+
+The **AI interpretation** page works fully offline: every sentence comes from fixed rules and every
+number is checked against the results. If you also want Claude to reword the summary:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-llm.txt
+$env:BIOINSIGHT_LLM_API_KEY = "your-key"     # this terminal only; never commit a key
+```
+
+Then set `llm: enabled: true` in `config.yaml`. Only the findings text and numbers are sent, and
+any AI answer containing a number that is not in the results is rejected.
 
 ## Project layout
 

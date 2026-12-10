@@ -41,7 +41,7 @@ def synthetic_project(tmp_path, monkeypatch):
     return tmp_path
 
 
-@pytest.mark.parametrize("page", ["app_pages/eda.py", "app_pages/data_processing.py", "app_pages/home.py", "app_pages/statistics.py", "app_pages/gene_explorer.py", "app_pages/machine_learning.py"])
+@pytest.mark.parametrize("page", ["app_pages/eda.py", "app_pages/data_processing.py", "app_pages/home.py", "app_pages/statistics.py", "app_pages/gene_explorer.py", "app_pages/machine_learning.py", "app_pages/interpretation.py"])
 def test_page_renders_with_data(synthetic_project, page):
     at = AppTest.from_file(str(ROOT / page), default_timeout=60).run()
     assert not at.exception, at.exception
@@ -85,3 +85,33 @@ def test_ml_page_train_button_then_results(synthetic_project):
     assert not at.exception
     at = AppTest.from_file(str(ROOT / "app_pages/machine_learning.py"), default_timeout=60).run()
     assert not at.exception and len(at.tabs) == 6
+
+
+def test_interpretation_page_tabs_gene_lookup_and_ml(synthetic_project):
+    at = AppTest.from_file(str(ROOT / "app_pages/interpretation.py"), default_timeout=60).run()
+    assert not at.exception and len(at.tabs) == 6
+    assert not at.error                                     # number check passed
+    at.toggle[0].set_value(True).run()                      # technical wording
+    assert not at.exception
+    at.text_input[0].set_value("G1").run()
+    assert not at.exception
+    at.text_input[0].set_value("NOT_A_GENE").run()
+    assert any("No gene matching" in w.value for w in at.warning)
+    assert at.button[0].disabled                            # AI rewording off by default
+    # train models, then the page adds the model findings
+    AppTest.from_file(str(ROOT / "app_pages/machine_learning.py"), default_timeout=180).run().button[0].click().run()
+    at = AppTest.from_file(str(ROOT / "app_pages/interpretation.py"), default_timeout=60).run()
+    assert not at.exception and not at.error
+    assert any("model can learn" in m.value for m in at.markdown)
+
+
+def test_interpret_script_writes_report(synthetic_project, capsys):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("interpret_script", ROOT / "scripts" / "interpret.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod.main() == 0
+    out = capsys.readouterr().out
+    assert "Number check: PASSED" in out and "No saved model results" in out
+    report = (synthetic_project / "results" / "interpretation.md").read_text(encoding="utf-8")
+    assert "## Caveats and limits" in report
