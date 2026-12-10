@@ -41,7 +41,7 @@ def synthetic_project(tmp_path, monkeypatch):
     return tmp_path
 
 
-@pytest.mark.parametrize("page", ["app_pages/eda.py", "app_pages/data_processing.py", "app_pages/home.py", "app_pages/statistics.py"])
+@pytest.mark.parametrize("page", ["app_pages/eda.py", "app_pages/data_processing.py", "app_pages/home.py", "app_pages/statistics.py", "app_pages/gene_explorer.py"])
 def test_page_renders_with_data(synthetic_project, page):
     at = AppTest.from_file(str(ROOT / page), default_timeout=60).run()
     assert not at.exception, at.exception
@@ -63,4 +63,16 @@ def test_statistics_page_tabs_and_filters(synthetic_project):
     at.text_input[0].set_value("G1").run()
     assert not at.exception
     at.radio[0].set_value(at.radio[0].options[1]).run()   # validation dataset, unpaired
+    assert not at.exception
+
+
+def test_gene_explorer_interactions(synthetic_project):
+    at = AppTest.from_file(str(ROOT / "app_pages/gene_explorer.py"), default_timeout=60).run()
+    assert not at.exception
+    at.text_input[0].set_value("G1").run()
+    assert not at.exception
+    at.text_input[0].set_value("NOT_A_GENE").run()
+    assert not at.exception and any("No gene matching" in w.value for w in at.warning)
+    genes_used = next(r for r in at.radio if r.label == "Genes used")
+    genes_used.set_value(genes_used.options[1]).run()       # circular clustering option
     assert not at.exception

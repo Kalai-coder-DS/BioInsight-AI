@@ -30,6 +30,7 @@ PAGES = {
     "Analysis": [
         st.Page("app_pages/eda.py", title="Exploratory analysis", icon=":material/insights:"),
         st.Page("app_pages/statistics.py", title="Statistical analysis", icon=":material/science:"),
+        st.Page("app_pages/gene_explorer.py", title="Gene expression explorer", icon=":material/genetics:"),
     ],
     "Reference": [
         st.Page("app_pages/about.py", title="About and limitations", icon=":material/info:"),

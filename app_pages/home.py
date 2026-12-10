@@ -52,7 +52,7 @@ phases = [
      else "Code ready; run the download and preprocess scripts"),
     ("4", "Exploratory data analysis", "Complete"),
     ("5", "Statistical analysis", "Complete"),
-    ("6", "Gene expression intelligence", "Planned"),
+    ("6", "Gene expression intelligence", "Complete"),
     ("7", "Machine learning", "Planned"),
     ("8", "AI-powered interpretation", "Planned"),
     ("9", "Interactive dashboard development", "Planned"),

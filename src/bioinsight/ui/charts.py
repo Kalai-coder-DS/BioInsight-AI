@@ -234,3 +234,69 @@ def replication_scatter(detail: pd.DataFrame, primary: str, validation: str) -> 
     fig.add_vline(x=0, line_color="rgba(100,122,116,0.5)", line_width=1)
     return _layout(fig, height=460, xtitle=f"log2 fold change in {primary}",
                    ytitle=f"log2 fold change in {validation}")
+
+
+# ---------------------------------------------------------------- Phase 6: gene intelligence
+
+# Blue (low) - grey - amber (high): deliberately different from the teal/red group colours,
+# so "high expression" is never confused with "tumour".
+DIVERGING = [[0.0, "#2C6E91"], [0.5, "#EEF2F0"], [1.0, "#C98A12"]]
+
+
+def gene_plot(profile: pd.DataFrame, gene: str, connect_pairs: bool) -> go.Figure:
+    """Expression of one gene per sample: Normal left, Tumour right, optional line per patient."""
+    c = colours()
+    fig = go.Figure()
+    xpos = {"Normal": 0, "Tumour": 1}
+    rng = np.random.default_rng(0)  # fixed jitter so the picture is identical on every run
+    jitter = pd.Series(rng.uniform(-0.12, 0.12, len(profile)), index=profile.index)
+    if connect_pairs:
+        xs, ys = [], []
+        for _, grp in profile.dropna(subset=["patient_id"]).groupby("patient_id"):
+            if len(grp) == 2 and set(grp["label"]) == {"Normal", "Tumour"}:
+                g = grp.sort_values("label")
+                xs += [xpos[l] + jitter[i] for i, l in zip(g.index, g["label"])] + [None]
+                ys += list(g["expression"]) + [None]
+        fig.add_trace(go.Scatter(x=xs, y=ys, mode="lines", name="Same patient",
+                                 line=dict(color="rgba(100,122,116,0.3)", width=1), hoverinfo="skip"))
+    for label in GROUP_ORDER:
+        part = profile[profile["label"] == label]
+        if part.empty:
+            continue
+        fig.add_trace(go.Box(y=part["expression"], x=[xpos[label]] * len(part), name=f"{label} spread",
+                             marker_color=c[label], boxpoints=False, width=0.45, fillcolor="rgba(0,0,0,0)",
+                             line_width=1.5, showlegend=False, hoverinfo="skip"))
+        fig.add_trace(go.Scatter(
+            x=[xpos[label] + jitter[i] for i in part.index], y=part["expression"], mode="markers", name=label,
+            marker=dict(color=c[label], symbol=GROUP_SYMBOLS[label], size=8,
+                        line=dict(width=1, color="rgba(255,255,255,0.9)")),
+            customdata=np.stack([part.index, part["patient_id"].fillna("?")], axis=1),
+            hovertemplate="%{customdata[0]} · patient %{customdata[1]}<br>log2 expression %{y:.2f}<extra>"
+                          + label + "</extra>"))
+    fig.update_xaxes(tickvals=[0, 1], ticktext=["Normal", "Tumour"], range=[-0.6, 1.6])
+    return _layout(fig, height=420, ytitle=f"{gene} log2 expression")
+
+
+def expression_heatmap(data, samples: pd.DataFrame) -> go.Figure:
+    """Row-z-scored heatmap (genes x samples) with a group strip on top."""
+    c = colours()
+    z = data.z
+    labels = samples.reindex(z.columns)["label"].fillna("?")
+    order = [g for g in GROUP_ORDER if g in set(labels)]
+    fig = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[0.04, 0.96], vertical_spacing=0.01)
+    fig.add_trace(go.Heatmap(
+        z=[[order.index(l) if l in order else 0 for l in labels]], x=list(z.columns),
+        colorscale=[[0, c[order[0]]], [1, c[order[-1]]]], showscale=False, zmin=0, zmax=max(len(order) - 1, 1),
+        text=[list(labels.values)], hovertemplate="%{x}: %{text}<extra></extra>"), row=1, col=1)
+    lim = float(np.nanpercentile(np.abs(z.to_numpy()), 98)) or 1.0
+    fig.add_trace(go.Heatmap(
+        z=z.to_numpy(), x=list(z.columns), y=list(z.index), colorscale=DIVERGING, zmin=-lim, zmax=lim, zmid=0,
+        hovertemplate="%{y} in %{x}<br>z = %{z:.2f}<extra></extra>",
+        colorbar=dict(title="z", thickness=12, len=0.9, y=0.45)), row=2, col=1)
+    fig.update_xaxes(showticklabels=False, ticks="")
+    fig.update_yaxes(showticklabels=False, ticks="", showgrid=False, row=1, col=1)
+    fig.update_yaxes(autorange="reversed", showgrid=False, tickfont=dict(size=10),
+                     showticklabels=len(z) <= 60, row=2, col=1)
+    _layout(fig, height=max(420, min(1100, 16 * len(z) + 120)))
+    fig.update_xaxes(title="Samples (clustered); top strip = group", row=2, col=1)
+    return fig
