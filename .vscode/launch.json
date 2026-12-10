@@ -6,7 +6,10 @@
       "type": "debugpy",
       "request": "launch",
       "module": "streamlit",
-      "args": ["run", "app.py"],
+      "args": [
+        "run",
+        "app.py"
+      ],
       "cwd": "${workspaceFolder}",
       "justMyCode": true
     },
@@ -31,6 +34,14 @@
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/scripts/preprocess.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Run statistics (Phase 5)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/run_statistics.py",
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal"
     },

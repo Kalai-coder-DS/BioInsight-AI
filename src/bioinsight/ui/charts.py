@@ -158,3 +158,79 @@ def correlation_heatmap(corr: pd.DataFrame, samples: pd.DataFrame) -> go.Figure:
     _layout(fig, height=600)
     fig.update_xaxes(title="Samples (clustered by similarity); top strip = group", row=2, col=1)
     return fig
+
+
+# ---------------------------------------------------------------- Phase 5: statistics
+
+CALL_ORDER = ["Higher in tumour", "Lower in tumour", "Not significant"]
+NS_GREY = "rgba(100,122,116,0.35)"
+
+
+def call_colours() -> dict[str, str]:
+    c = colours()
+    return {"Higher in tumour": c["Tumour"], "Lower in tumour": c["Normal"], "Not significant": NS_GREY}
+
+
+def volcano(table: pd.DataFrame, alpha: float, min_fc: float, label_top: int = 10) -> go.Figure:
+    """log2 fold change (x) against -log10 p (y); colour = significance call (q-value and effect)."""
+    cc = call_colours()
+    fig = go.Figure()
+    for call in reversed(CALL_ORDER):          # grey first, so coloured points sit on top
+        part = table[table["call"] == call]
+        if part.empty:
+            continue
+        fig.add_trace(go.Scattergl(
+            x=part["log2_fold_change"], y=part["neg_log10_p"], mode="markers",
+            name=f"{call} ({len(part):,})",
+            marker=dict(color=cc[call], size=5 if call == "Not significant" else 6,
+                        symbol="diamond" if call == "Higher in tumour" else "circle"),
+            customdata=np.stack([part.index, part["q_value"], part["fold_change"]], axis=1),
+            hovertemplate=("<b>%{customdata[0]}</b><br>log2 fold change %{x:.2f} "
+                           "(×%{customdata[2]:.2f})<br>p %{y:.1f} on −log10 scale<br>"
+                           "q = %{customdata[1]:.2e}<extra>" + call + "</extra>"),
+        ))
+    for x in (-min_fc, min_fc):
+        fig.add_vline(x=x, line_dash="dot", line_color="rgba(100,122,116,0.7)", line_width=1)
+    sig = table[table["significant"]]
+    if len(sig):
+        p_cut = sig["p_value"].max()
+        fig.add_hline(y=-np.log10(p_cut), line_dash="dot", line_color="rgba(100,122,116,0.7)", line_width=1,
+                      annotation_text=f"q = {alpha}", annotation_position="top left")
+        top = sig.reindex(sig["neg_log10_p"].sort_values(ascending=False).index).head(label_top)
+        for gene, row in top.iterrows():
+            fig.add_annotation(x=row["log2_fold_change"], y=row["neg_log10_p"], text=str(gene),
+                               showarrow=False, yshift=10, font=dict(size=11))
+    lim = float(np.nanmax(np.abs(table["log2_fold_change"]))) * 1.08 if len(table) else 1.0
+    fig.update_xaxes(range=[-max(lim, min_fc * 1.2), max(lim, min_fc * 1.2)])  # symmetric: up and down look equal
+    return _layout(fig, height=540, xtitle="log2 fold change (tumour vs normal)",
+                   ytitle="−log10 p-value (higher = stronger evidence)")
+
+
+def p_histogram(table: pd.DataFrame) -> go.Figure:
+    p = table["p_value"].dropna()
+    fig = go.Figure(go.Histogram(x=p, xbins=dict(start=0, end=1, size=0.02), marker_color=SEQUENTIAL[4],
+                                 marker_line_width=1, marker_line_color="rgba(245,249,247,1)",
+                                 hovertemplate="p from %{x}<br>%{y} genes<extra></extra>"))
+    expected = len(p) * 0.02
+    fig.add_hline(y=expected, line_dash="dot", line_color="rgba(100,122,116,0.8)",
+                  annotation_text="expected if no gene differed", annotation_position="top right")
+    return _layout(fig, height=320, xtitle="p-value", ytitle="Genes")
+
+
+def replication_scatter(detail: pd.DataFrame, primary: str, validation: str) -> go.Figure:
+    c = colours()
+    fig = go.Figure()
+    for flag, name, colour in ((True, "Replicated", c["Tumour"]), (False, "Not replicated", NS_GREY)):
+        part = detail[detail["replicated"] == flag]
+        if part.empty:
+            continue
+        fig.add_trace(go.Scattergl(
+            x=part["log2fc_primary"], y=part["log2fc_validation"], mode="markers", name=f"{name} ({len(part):,})",
+            marker=dict(color=colour, size=6, symbol="diamond" if flag else "circle"),
+            text=list(part.index),
+            hovertemplate="<b>%{text}</b><br>" + primary + " %{x:.2f}<br>" + validation +
+                          " %{y:.2f}<extra></extra>"))
+    fig.add_hline(y=0, line_color="rgba(100,122,116,0.5)", line_width=1)
+    fig.add_vline(x=0, line_color="rgba(100,122,116,0.5)", line_width=1)
+    return _layout(fig, height=460, xtitle=f"log2 fold change in {primary}",
+                   ytitle=f"log2 fold change in {validation}")

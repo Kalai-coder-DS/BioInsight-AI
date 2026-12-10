@@ -1,4 +1,4 @@
-"""Turn downloaded GEO files into clean, validated tables.
+r"""Turn downloaded GEO files into clean, validated tables.
 
 Usage (project folder, venv active, after download_data.py):
     python scripts/preprocess.py

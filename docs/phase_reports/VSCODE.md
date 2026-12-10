@@ -34,6 +34,7 @@ cd C:\Users\Kalai\Downloads\working_area\bioinsight-ai
 .\.venv\Scripts\python.exe -m streamlit run app.py         # start the app at http://localhost:8501
 .\.venv\Scripts\python.exe scripts\download_data.py        # Phase 3: download GEO files
 .\.venv\Scripts\python.exe scripts\preprocess.py           # Phase 3: clean and validate data
+.\.venv\Scripts\python.exe scripts\run_statistics.py       # Phase 5: test every gene, save results
 ```
 
 Stop the app with **Ctrl+C** in the terminal.
@@ -48,6 +49,7 @@ Open **Run and Debug** (Ctrl+Shift+D), choose a configuration from the list, and
 | Check environment | Runs `scripts/check_environment.py` |
 | Download GEO data (Phase 3) | Runs `scripts/download_data.py` |
 | Preprocess data (Phase 3) | Runs `scripts/preprocess.py` |
+| Run statistics (Phase 5) | Runs `scripts/run_statistics.py` |
 | Run all tests | Runs pytest |
 
 ## Testing panel

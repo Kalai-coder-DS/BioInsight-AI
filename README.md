@@ -18,7 +18,8 @@ with technical detail on demand.
 | 2 | Environment and project architecture | Complete |
 | 3 | Data acquisition and processing | Complete (GSE19804: 60 tumour + 60 normal, 60 pairs; GSE10072: 58 tumour + 49 normal) |
 | 4 | Exploratory data analysis | Complete |
-| 5 to 12 | Statistics, gene intelligence, ML, interpretation, dashboard, QA, deployment, docs | Planned |
+| 5 | Statistical analysis | Complete |
+| 6 to 12 | Gene intelligence, ML, interpretation, dashboard, QA, deployment, docs | Planned |
 
 ## Quick start (Windows, PowerShell)
 

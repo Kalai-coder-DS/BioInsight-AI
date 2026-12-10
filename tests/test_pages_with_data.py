@@ -41,7 +41,7 @@ def synthetic_project(tmp_path, monkeypatch):
     return tmp_path
 
 
-@pytest.mark.parametrize("page", ["app_pages/eda.py", "app_pages/data_processing.py", "app_pages/home.py"])
+@pytest.mark.parametrize("page", ["app_pages/eda.py", "app_pages/data_processing.py", "app_pages/home.py", "app_pages/statistics.py"])
 def test_page_renders_with_data(synthetic_project, page):
     at = AppTest.from_file(str(ROOT / page), default_timeout=60).run()
     assert not at.exception, at.exception
@@ -54,3 +54,13 @@ def test_eda_validation_dataset_and_controls(synthetic_project):
     at.toggle[1].set_value(True).run()   # scale genes
     assert not at.exception
     assert len(at.tabs) == 5
+
+
+def test_statistics_page_tabs_and_filters(synthetic_project):
+    at = AppTest.from_file(str(ROOT / "app_pages/statistics.py"), default_timeout=60).run()
+    assert not at.exception
+    assert len(at.tabs) == 5
+    at.text_input[0].set_value("G1").run()
+    assert not at.exception
+    at.radio[0].set_value(at.radio[0].options[1]).run()   # validation dataset, unpaired
+    assert not at.exception

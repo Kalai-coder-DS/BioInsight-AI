@@ -1,4 +1,4 @@
-"""Download the GEO series matrix and platform annotation for each dataset.
+r"""Download the GEO series matrix and platform annotation for each dataset.
 
 Usage (project folder, venv active):
     python scripts/download_data.py              # both datasets

@@ -51,7 +51,7 @@ phases = [
      "Complete" if load_report(settings.paths["processed_data"], settings.primary_dataset.accession)
      else "Code ready; run the download and preprocess scripts"),
     ("4", "Exploratory data analysis", "Complete"),
-    ("5", "Statistical analysis", "Planned"),
+    ("5", "Statistical analysis", "Complete"),
     ("6", "Gene expression intelligence", "Planned"),
     ("7", "Machine learning", "Planned"),
     ("8", "AI-powered interpretation", "Planned"),

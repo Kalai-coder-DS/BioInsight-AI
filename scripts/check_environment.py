@@ -1,4 +1,4 @@
-"""Verify the BioInsight AI environment.
+r"""Verify the BioInsight AI environment.
 
 Usage (from the project folder, with the virtual environment active):
     python scripts/check_environment.py
