@@ -65,3 +65,9 @@ Open **Run and Debug** (Ctrl+Shift+D), choose a configuration from the list, and
 
 Open the **Testing** view (flask icon). Tests are discovered from `tests/`; click the play icon to
 run all tests or one test. If nothing appears, run **Python: Configure Tests**, choose pytest and `tests`.
+
+## Reading the documentation (Phase 12)
+
+Open `README.md`, `docs/ARCHITECTURE.md` or `docs/METHODS.md` and press **Ctrl+Shift+V** to see the
+formatted preview. To see the Mermaid diagrams in the preview, install the extension
+"Markdown Preview Mermaid Support" (Ctrl+Shift+X, search for it).

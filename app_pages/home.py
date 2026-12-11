@@ -145,7 +145,7 @@ with st.expander("Build progress", icon=":material/construction:"):
         ("9", "Interactive dashboard development", "Complete"),
         ("10", "Testing and quality assurance", "Complete"),
         ("11", "Optimisation and deployment", "Complete"),
-        ("12", "Documentation and portfolio preparation", "Planned"),
+        ("12", "Documentation and portfolio preparation", "Complete"),
     ]
     st.dataframe(pd.DataFrame(phases, columns=["Phase", "Goal", "Status"]), hide_index=True, width="stretch")
 
