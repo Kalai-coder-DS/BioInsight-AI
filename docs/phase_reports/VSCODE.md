@@ -37,6 +37,9 @@ cd C:\Users\Kalai\Downloads\working_area\bioinsight-ai
 .\.venv\Scripts\python.exe scripts\run_statistics.py       # Phase 5: test every gene, save results
 .\.venv\Scripts\python.exe scripts\train_models.py         # Phase 7: train, validate and save models
 .\.venv\Scripts\python.exe scripts\interpret.py             # Phase 8: write the plain-language interpretation report
+.\.venv\Scripts\python.exe -m ruff check .                 # Phase 10: code style check
+.\.venv\Scripts\python.exe -m pytest --cov                 # Phase 10: tests with coverage
+.\.venv\Scripts\python.exe -m pytest -m slow               # Phase 10: real-size performance test
 ```
 
 Stop the app with **Ctrl+C** in the terminal.
@@ -55,6 +58,8 @@ Open **Run and Debug** (Ctrl+Shift+D), choose a configuration from the list, and
 | Train models (Phase 7) | Runs `scripts/train_models.py` |
 | Write interpretation report (Phase 8) | Runs `scripts/interpret.py` |
 | Run all tests | Runs pytest |
+| Tests with coverage (Phase 10) | Runs pytest with a coverage table |
+| Lint (Phase 10) | Runs ruff check |
 
 ## Testing panel
 

@@ -87,7 +87,8 @@ with tab_gene:
                    "genes without a unique probe mapping were removed in Phase 3.", icon=":material/search_off:")
     else:
         gene = c2.selectbox("Matching genes", matches, index=0)
-        dataset_choice = st.radio("Dataset", [settings.primary_dataset.accession, settings.validation_dataset.accession],
+        dataset_choice = st.radio("Dataset",
+                                  [settings.primary_dataset.accession, settings.validation_dataset.accession],
                                   horizontal=True)
         is_primary = dataset_choice == settings.primary_dataset.accession
         key = pk if is_primary else vk

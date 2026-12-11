@@ -10,8 +10,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
-from plotly.subplots import make_subplots
 import streamlit as st
+from plotly.subplots import make_subplots
 
 GROUP_COLOURS = {
     "light": {"Normal": "#0A8F7E", "Tumour": "#D9534A"},
@@ -52,7 +52,8 @@ def class_bar(counts: pd.DataFrame) -> go.Figure:
     counts = counts.set_index("label").reindex([g for g in GROUP_ORDER if g in set(counts["label"])])
     fig = go.Figure(go.Bar(
         x=counts.index, y=counts["samples"], marker_color=[c[g] for g in counts.index],
-        text=[f"{n} ({s:.0%})" for n, s in zip(counts["samples"], counts["share"])], textposition="outside",
+        text=[f"{n} ({s:.0%})" for n, s in zip(counts["samples"], counts["share"], strict=True)],
+        textposition="outside",
         hovertemplate="%{x}: %{y} samples<extra></extra>", width=0.5,
     ))
     fig.update_traces(marker_line_width=0, cliponaxis=False)
@@ -141,7 +142,7 @@ def correlation_heatmap(corr: pd.DataFrame, samples: pd.DataFrame) -> go.Figure:
     fig = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[0.04, 0.96], vertical_spacing=0.01)
     strip_scale = [[0, c[order[0]]], [1, c[order[-1]]]]
     fig.add_trace(go.Heatmap(
-        z=[[order.index(l) if l in order else 0 for l in labels]], x=list(corr.columns),
+        z=[[order.index(lab) if lab in order else 0 for lab in labels]], x=list(corr.columns),
         colorscale=strip_scale, showscale=False, zmin=0, zmax=max(len(order) - 1, 1),
         text=[list(labels.values)], hovertemplate="%{x}: %{text}<extra></extra>"), row=1, col=1)
     hover = [[f"{a} ({labels[a]}) vs {b} ({labels[b]})" for b in corr.columns] for a in corr.index]
@@ -255,7 +256,7 @@ def gene_plot(profile: pd.DataFrame, gene: str, connect_pairs: bool) -> go.Figur
         for _, grp in profile.dropna(subset=["patient_id"]).groupby("patient_id"):
             if len(grp) == 2 and set(grp["label"]) == {"Normal", "Tumour"}:
                 g = grp.sort_values("label")
-                xs += [xpos[l] + jitter[i] for i, l in zip(g.index, g["label"])] + [None]
+                xs += [xpos[lab] + jitter[i] for i, lab in zip(g.index, g["label"], strict=True)] + [None]
                 ys += list(g["expression"]) + [None]
         fig.add_trace(go.Scatter(x=xs, y=ys, mode="lines", name="Same patient",
                                  line=dict(color="rgba(100,122,116,0.3)", width=1), hoverinfo="skip"))
@@ -285,7 +286,7 @@ def expression_heatmap(data, samples: pd.DataFrame) -> go.Figure:
     order = [g for g in GROUP_ORDER if g in set(labels)]
     fig = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[0.04, 0.96], vertical_spacing=0.01)
     fig.add_trace(go.Heatmap(
-        z=[[order.index(l) if l in order else 0 for l in labels]], x=list(z.columns),
+        z=[[order.index(lab) if lab in order else 0 for lab in labels]], x=list(z.columns),
         colorscale=[[0, c[order[0]]], [1, c[order[-1]]]], showscale=False, zmin=0, zmax=max(len(order) - 1, 1),
         text=[list(labels.values)], hovertemplate="%{x}: %{text}<extra></extra>"), row=1, col=1)
     lim = float(np.nanpercentile(np.abs(z.to_numpy()), 98)) or 1.0
@@ -351,7 +352,8 @@ def confusion_plot(matrix: list[list[int]]) -> go.Figure:
     z = np.array(matrix)
     text = [[f"{z[0][0]}<br>normal correctly called normal", f"{z[0][1]}<br>normal called tumour"],
             [f"{z[1][0]}<br>tumour missed", f"{z[1][1]}<br>tumour correctly found"]]
-    fig = go.Figure(go.Heatmap(z=z, x=["Predicted normal", "Predicted tumour"], y=["Actually normal", "Actually tumour"],
+    fig = go.Figure(go.Heatmap(z=z, x=["Predicted normal", "Predicted tumour"],
+                               y=["Actually normal", "Actually tumour"],
                                colorscale=SEQUENTIAL[:5], showscale=False, text=text, texttemplate="%{text}",
                                textfont=dict(size=13), hoverinfo="skip"))
     fig.update_yaxes(autorange="reversed")

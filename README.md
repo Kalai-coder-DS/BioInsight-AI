@@ -23,7 +23,8 @@ with technical detail on demand.
 | 7 | Machine learning | Complete |
 | 8 | AI-powered interpretation (evidence-linked, number-checked; optional Claude rewording) | Complete |
 | 9 | Interactive dashboard (results overview, guided tour, glossary, report builder) | Complete |
-| 10 to 12 | QA, deployment, docs | Planned |
+| 10 | Testing and quality assurance (180 tests, 93% coverage, lint, accessibility, CI) | Complete |
+| 11 to 12 | Deployment, docs | Planned |
 
 ## Quick start (Windows, PowerShell)
 
@@ -49,6 +50,18 @@ If PowerShell blocks activation, run once:
 ## Working in VS Code
 
 Open the `bioinsight-ai` folder in VS Code (File > Open Folder), use **Terminal > New Terminal** for the commands above, and press **F5** to run the app with the "Run BioInsight AI (Streamlit)" configuration. Full guide: [docs/phase_reports/VSCODE.md](docs/phase_reports/VSCODE.md).
+
+## Quality checks
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m ruff check .                       # code style
+.\.venv\Scripts\python.exe -m pytest --cov                      # tests + coverage
+.\.venv\Scripts\python.exe -m pytest -m slow                    # real-size performance test
+```
+
+GitHub Actions runs the same checks on Windows and Linux on every push
+(`.github/workflows/tests.yml`).
 
 ## Optional: AI rewording
 

@@ -19,7 +19,7 @@ from __future__ import annotations
 import json
 import platform
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import joblib
@@ -31,8 +31,14 @@ from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.feature_selection import SelectKBest, f_classif
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import (accuracy_score, balanced_accuracy_score, confusion_matrix, f1_score,
-                             roc_auc_score, roc_curve)
+from sklearn.metrics import (
+    accuracy_score,
+    balanced_accuracy_score,
+    confusion_matrix,
+    f1_score,
+    roc_auc_score,
+    roc_curve,
+)
 from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
@@ -59,7 +65,8 @@ def study_standardise(x: pd.DataFrame) -> pd.DataFrame:
     return (x - x.mean(axis=0)) / sd
 
 
-def build_xy(genes: pd.DataFrame, samples: pd.DataFrame, features: list[str]) -> tuple[pd.DataFrame, np.ndarray, np.ndarray]:
+def build_xy(genes: pd.DataFrame, samples: pd.DataFrame,
+             features: list[str]) -> tuple[pd.DataFrame, np.ndarray, np.ndarray]:
     missing = [f for f in features if f not in genes.index]
     if missing:
         raise MLError(f"{len(missing)} model genes are missing from this dataset, e.g. {missing[:5]}.")
@@ -220,7 +227,7 @@ def train_and_evaluate(train_genes: pd.DataFrame, train_samples: pd.DataFrame, t
         if name != "Baseline (majority class)":
             imps[name] = top_features(m, x.columns)
     meta = {
-        "trained_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "trained_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "n_train": int(len(y)), "n_train_tumour": int(y.sum()), "n_patients": int(len(set(groups))),
         "n_test": int(len(yt)), "n_test_tumour": int(yt.sum()),
         "n_shared_genes": len(features), "k_features": k_features, "cv": f"{repeats} x {n_splits}-fold "
@@ -242,7 +249,8 @@ def save_results(res: TrainingResult, models_dir: Path, results_dir: Path) -> di
         slug = name.split(" (")[0].lower().replace(" ", "_")
         path = models_dir / f"{slug}.joblib"
         joblib.dump({"model": model, "features": res.features, "positive_class": POSITIVE,
-                     "transform": "within-sample rank (pct), then per-gene z-score within the dataset", "meta": res.meta, "name": name}, path, compress=3)
+                     "transform": "within-sample rank (pct), then per-gene z-score within the dataset",
+                     "meta": res.meta, "name": name}, path, compress=3)
         paths[name] = path
     res.cv_folds.to_parquet(results_dir / "ml_cv_folds.parquet")
     res.cv_summary.to_parquet(results_dir / "ml_cv_summary.parquet")

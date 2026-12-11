@@ -32,9 +32,11 @@ def write_series_matrix(path: Path, *, accession="GSE0001", platform="GPL0001", 
     if values is None:
         rng = np.random.default_rng(0)
         values = rng.uniform(50, 5000, size=(len(probes), n))  # SYNTHETIC, un-logged scale
-    q = lambda items: "\t".join(f'"{x}"' for x in items)
+    def q(items):
+        return "\t".join(f'"{x}"' for x in items)
+
     lines = [
-        f'!Series_title\t"SYNTHETIC test series"',
+        '!Series_title\t"SYNTHETIC test series"',
         f'!Series_geo_accession\t"{accession}"',
         f'!Series_platform_id\t"{platform}"',
         f"!Sample_title\t{q(titles)}",
@@ -45,7 +47,7 @@ def write_series_matrix(path: Path, *, accession="GSE0001", platform="GPL0001", 
         "!series_matrix_table_begin",
         q(["ID_REF", *gsm]),
     ]
-    for probe, row in zip(probes, values):
+    for probe, row in zip(probes, values, strict=True):
         cells = ["null" if (isinstance(v, float) and np.isnan(v)) else (v if isinstance(v, str) else f"{v:.4f}")
                  for v in row]
         lines.append(f'"{probe}"\t' + "\t".join(cells))

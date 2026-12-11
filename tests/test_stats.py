@@ -8,8 +8,18 @@ import pytest
 from scipy import stats
 from statsmodels.stats.multitest import multipletests
 
-from bioinsight.analysis.stats import (DOWN, NS, UP, StatsError, bh_qvalues, complete_pairs, paired_de,
-                                       replication, run_de, unpaired_de)
+from bioinsight.analysis.stats import (
+    DOWN,
+    NS,
+    UP,
+    StatsError,
+    bh_qvalues,
+    complete_pairs,
+    paired_de,
+    replication,
+    run_de,
+    unpaired_de,
+)
 from tests.test_eda import synthetic
 
 

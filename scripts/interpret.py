@@ -17,6 +17,7 @@ import pandas as pd
 from bioinsight.analysis.interpret import build_findings, check_findings, to_markdown
 from bioinsight.analysis.stats import StatsError
 from bioinsight.config import ensure_directories, get_settings
+from bioinsight.logging_utils import run_logged
 
 
 def main() -> int:
@@ -54,4 +55,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(run_logged("interpret", main))

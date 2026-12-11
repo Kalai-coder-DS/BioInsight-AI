@@ -128,7 +128,8 @@ TERMS: tuple[Term, ...] = (
     Term("Feature selection", ML, "Picking the most useful genes for the model to look at.",
          "SelectKBest with the ANOVA F-statistic, fitted on training folds only.", "Machine learning"),
     Term("Baseline model", ML, "A deliberately simple model that always guesses the most common answer. Any real "
-         "model must beat it.", "DummyClassifier (strategy 'prior'): predicts the majority class with constant scores.", "Machine learning"),
+         "model must beat it.", "DummyClassifier (strategy 'prior'): predicts the majority class with constant scores.",
+         "Machine learning"),
     Term("Logistic regression", ML, "A simple model that adds up weighted gene values to estimate the chance a "
          "sample is tumour.", "L2-regularised logistic regression (C = 0.1).", "Machine learning"),
     Term("Support vector machine (SVM)", ML, "A model that finds the clearest dividing line between two groups.",

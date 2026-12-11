@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -84,10 +84,11 @@ def test_glossary_search():
 
 @pytest.fixture(scope="module")
 def results():
+    import pandas as pd
+
     from bioinsight.analysis import genes as ga
     from bioinsight.analysis.stats import run_de
     from bioinsight.ui.results import Results
-    import pandas as pd
     pg, ps = synthetic(n_genes=300, n_patients=12)
     vg, vs = synthetic(n_genes=300, n_patients=8, seed=1)
     pde = run_de(pg, ps, paired=True, alpha=0.05, min_abs_log2fc=1.0).table
@@ -101,7 +102,7 @@ def results():
 
 def test_report_contains_all_sections(results):
     html, md = report.build_report(results, project="BioInsight AI", version="0.9.0",
-                                   generated_at=datetime(2026, 12, 10, tzinfo=timezone.utc))
+                                   generated_at=datetime(2026, 12, 10, tzinfo=UTC))
     for title in report.SECTIONS.values():
         assert title in html and f"## {title}" in md
     assert html.startswith("<!DOCTYPE html>") and html.endswith("</html>")

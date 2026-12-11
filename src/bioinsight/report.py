@@ -7,7 +7,7 @@ and tables are copied from the analysis results. All text is HTML-escaped.
 from __future__ import annotations
 
 import platform
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from html import escape
 
 import pandas as pd
@@ -45,7 +45,7 @@ KEY_IDS = ("pca_", "de_", "replication", "ml_cv", "ml_external")
 _CSS = """
 body{font-family:'Segoe UI',system-ui,sans-serif;color:#18332F;background:#FFFFFF;max-width:960px;margin:2rem auto;
 padding:0 1.2rem;line-height:1.55}
-header{background:linear-gradient(135deg,#102D2B,#167D70);color:#E8F3EF;padding:1.6rem 1.8rem;border-radius:14px}
+header{background:linear-gradient(135deg,#102D2B,#136B60);color:#E8F3EF;padding:1.6rem 1.8rem;border-radius:14px}
 header h1{margin:0 0 .3rem 0;color:#fff} header p{margin:.2rem 0}
 h2{color:#102D2B;border-bottom:2px solid #5BC6AC;padding-bottom:.2rem;margin-top:2rem}
 h3{color:#167D70;margin-bottom:.2rem}
@@ -53,7 +53,7 @@ h3{color:#167D70;margin-bottom:.2rem}
 .card{border:1px solid #CFE6DF;border-radius:10px;padding:.7rem 1rem;margin:.6rem 0;background:#F5F9F7}
 .kind{display:inline-block;font-size:.75rem;padding:.1rem .5rem;border-radius:999px;margin-right:.4rem;
 background:#E8F3EF;color:#0E5A51;text-transform:uppercase;letter-spacing:.04em}
-.tech,.src{font-size:.85rem;color:#647A74;margin:.3rem 0 0 0}
+.tech,.src{font-size:.85rem;color:#566B66;margin:.3rem 0 0 0}
 table{border-collapse:collapse;width:100%;font-size:.85rem;margin:.6rem 0}
 th{background:#E8F3EF;text-align:left} th,td{border:1px solid #CFE6DF;padding:.3rem .5rem}
 td.num{text-align:right;font-variant-numeric:tabular-nums}
@@ -135,7 +135,7 @@ def build_report(results, *, project: str, version: str, sections: list[str] | N
                  generated_at: datetime | None = None) -> tuple[str, str]:
     """Return (html, markdown) for the chosen sections, in the fixed SECTIONS order."""
     chosen = [s for s in SECTIONS if sections is None or s in sections]
-    when = (generated_at or datetime.now(timezone.utc)).strftime("%Y-%m-%d %H:%M UTC")
+    when = (generated_at or datetime.now(UTC)).strftime("%Y-%m-%d %H:%M UTC")
     findings = results.findings
     disclaimer = ("Research and education only. This report describes associations in public research data. "
                   "It is not a diagnostic test and must not be used for decisions about anyone's health.")

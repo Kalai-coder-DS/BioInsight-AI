@@ -27,7 +27,7 @@ borderColor = "#CFE3DC"
 
 [theme.light.sidebar]
 backgroundColor = "#102D2B"
-secondaryBackgroundColor = "#167D70"
+secondaryBackgroundColor = "#136B60"
 textColor = "#E8F3EF"
 
 [theme.dark]

@@ -86,10 +86,12 @@ tab_sum, tab_hyp, tab_cav, tab_gene, tab_ai, tab_how = st.tabs(
 with tab_sum:
     explain(
         what="Turns the results from every analysis page into short statements in plain English.",
-        why="Tables and plots are hard to read without training. This page says what they mean, and what they do not mean.",
+        why="Tables and plots are hard to read without training. This page says what they mean, and what they "
+            "do not mean.",
         how_to_read="Each card is one statement. Open 'Numbers behind this statement' to see the exact values used, "
                     "and use 'Check it' to find the page that shows them.",
-        meaning="These are summaries of this study's data. They are associations, not proof of cause, and not medical advice.",
+        meaning="These are summaries of this study's data. They are associations, not proof of cause, and not "
+                "medical advice.",
         technical="Rule-based templates (no language model) filled from the same functions the analysis pages use, at "
                   f"q < {alpha} and |log2FC| ≥ {min_fc} from config.yaml. A regex check confirms every number in "
                   "every sentence matches a value in that statement's evidence.")
@@ -116,7 +118,8 @@ with tab_gene:
         why="Lets you ask 'what about gene X?' without reading the full results table.",
         how_to_read="Type a gene symbol. The summary gives the size and direction of the change, how sure we are, "
                     "how many patients agree, and whether the second study agrees.",
-        meaning="A large, consistent and replicated change is more believable. It still does not prove the gene causes cancer.")
+        meaning="A large, consistent and replicated change is more believable. It still does not prove the gene "
+                "causes cancer.")
     query = st.text_input("Gene symbol", placeholder="for example SPOCK2", key="interp_gene")
     if query:
         hits = ga.find_genes(p_table.index, query)
@@ -136,7 +139,8 @@ with tab_ai:
     ready, why = llm.status(settings.llm_enabled, settings.llm_api_key_env_var, secrets)
     explain(
         what="Optionally asks Claude (Anthropic's AI model) to reword the summary above in a friendlier style.",
-        why="Some readers prefer flowing text. The rule-based summary is already complete; this is a style option only.",
+        why="Some readers prefer flowing text. The rule-based summary is already complete; this is a style "
+            "option only.",
         how_to_read="If the AI text includes any number that is not in the results, it is rejected automatically and "
                     "you see why. Accepted text is labelled as AI-generated.",
         meaning="The AI never sees raw data and is not allowed to add facts. Its text is never used as evidence.",

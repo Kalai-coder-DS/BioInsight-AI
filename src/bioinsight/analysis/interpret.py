@@ -94,7 +94,8 @@ def ungrounded_numbers(text: str, evidence: Any) -> list[str]:
 
     A decimal number counts as grounded if it equals an evidence value after the rounding shown
     in the text (2.47 matches 2.4689), or an evidence share written as a percentage (95% matches
-    0.953). A whole number must equal a whole-number evidence value (a count) exactly. Digits inside words such as GSE19804, PC1, log2 or
+    0.953). A whole number must equal a whole-number evidence value (a count) exactly. Digits
+    inside words such as GSE19804, PC1, log2 or
     SPOCK2 are names, not figures, and are ignored.
     """
     values = _numbers(evidence)
@@ -215,7 +216,8 @@ def replication_finding(primary: str, validation: str, rep: dict) -> Finding:
           "same_direction": same, "same_direction_share": same_share, "replicated": repl,
           "replicated_share": repl_share, "fold_change_correlation": r}
     if m == 0:
-        text = f"None of the significant {primary} genes were measured in {validation}, so replication could not be checked."
+        text = (f"None of the significant {primary} genes were measured in {validation}, so replication could not "
+                "be checked.")
     else:
         text = (f"Of the {m:,} significant {primary} genes that {validation} also measures, {same:,} "
                 f"({_pct(same_share)}) change in the same direction in the second, independent study, and "
@@ -410,9 +412,11 @@ def to_markdown(findings: list[Finding], title: str = "BioInsight AI interpretat
 
 def build_findings(primary_acc: str, p_genes: pd.DataFrame, p_samples: pd.DataFrame,
                    validation_acc: str, v_genes: pd.DataFrame, v_samples: pd.DataFrame, *,
-                   alpha: float, min_fc: float, ml: tuple[dict, pd.DataFrame, pd.DataFrame] | None = None) -> list[Finding]:
+                   alpha: float, min_fc: float,
+                   ml: tuple[dict, pd.DataFrame, pd.DataFrame] | None = None) -> list[Finding]:
     """Run the same analyses the pages show and turn them into findings. Pure function, no I/O."""
-    from bioinsight.analysis import eda, genes as ga
+    from bioinsight.analysis import eda
+    from bioinsight.analysis import genes as ga
     from bioinsight.analysis.stats import complete_pairs, replication, run_de
 
     p_res = run_de(p_genes, p_samples, paired=True, alpha=alpha, min_abs_log2fc=min_fc)

@@ -45,12 +45,12 @@ def _read_lines(path: Path) -> list[str]:
 
 def read_platform_table(path: Path) -> pd.DataFrame:
     lines = _read_lines(Path(path))
-    begin = next((i for i, l in enumerate(lines) if l.startswith(TABLE_BEGIN)), None)
+    begin = next((i for i, line in enumerate(lines) if line.startswith(TABLE_BEGIN)), None)
     if begin is not None:
-        end = next((i for i, l in enumerate(lines) if l.startswith(TABLE_END)), len(lines))
+        end = next((i for i, line in enumerate(lines) if line.startswith(TABLE_END)), len(lines))
         body = lines[begin + 1:end]
     else:
-        body = [l for l in lines if not l.startswith(("#", "!", "^"))]
+        body = [line for line in lines if not line.startswith(("#", "!", "^"))]
     if not body:
         raise AnnotationError(f"{Path(path).name} contains no platform table.")
     table = pd.read_csv(io.StringIO("".join(body)), sep="\t", dtype=str, quotechar='"',

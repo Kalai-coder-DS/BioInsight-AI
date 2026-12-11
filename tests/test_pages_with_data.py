@@ -41,8 +41,10 @@ def synthetic_project(tmp_path, monkeypatch):
     return tmp_path
 
 
-@pytest.mark.parametrize("page", ["app_pages/eda.py", "app_pages/data_processing.py", "app_pages/home.py", "app_pages/statistics.py", "app_pages/gene_explorer.py", "app_pages/machine_learning.py", "app_pages/interpretation.py",
-                                  "app_pages/report.py", "app_pages/glossary.py"])
+@pytest.mark.parametrize("page", [
+    "app_pages/eda.py", "app_pages/data_processing.py", "app_pages/home.py", "app_pages/statistics.py",
+    "app_pages/gene_explorer.py", "app_pages/machine_learning.py", "app_pages/interpretation.py",
+    "app_pages/report.py", "app_pages/glossary.py"])
 def test_page_renders_with_data(synthetic_project, page):
     at = AppTest.from_file(str(ROOT / page), default_timeout=60).run()
     assert not at.exception, at.exception

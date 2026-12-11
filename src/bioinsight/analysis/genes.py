@@ -18,11 +18,11 @@ import numpy as np
 import pandas as pd
 from scipy.cluster.hierarchy import fcluster, leaves_list, linkage
 from scipy.spatial.distance import pdist
-from sklearn.metrics import adjusted_rand_score, roc_auc_score
+from sklearn.metrics import adjusted_rand_score
 
 from bioinsight.analysis.eda import top_variance_genes
 from bioinsight.analysis.stats import complete_pairs
-from bioinsight.data.labels import NORMAL, TUMOUR
+from bioinsight.data.labels import TUMOUR
 
 
 def find_genes(index: pd.Index, query: str, limit: int = 50) -> list[str]:

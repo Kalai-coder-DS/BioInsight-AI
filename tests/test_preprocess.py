@@ -8,8 +8,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from bioinsight.data.preprocess import (ValidationError, collapse_to_genes, needs_log2, process_dataset,
-                                        save_outputs)
+from bioinsight.data.preprocess import ValidationError, collapse_to_genes, needs_log2, process_dataset, save_outputs
 from tests.conftest import write_annotation, write_series_matrix
 
 

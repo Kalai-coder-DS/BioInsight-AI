@@ -153,7 +153,8 @@ with tab_ext:
 
 with tab_check:
     explain(
-        what="Repeats the analysis after shuffling the tumour/normal labels at random, so there is nothing real to learn.",
+        what="Repeats the analysis after shuffling the tumour/normal labels at random, so there is nothing real "
+             "to learn.",
         why="It proves the evaluation is honest. A leak would let a model score well even on random labels.",
         how_to_read="Left: our pipeline, which picks genes inside each training fold. Right: the common mistake "
                     "of picking genes on all samples first, then cross-validating.",

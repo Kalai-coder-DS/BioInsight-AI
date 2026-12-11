@@ -86,15 +86,16 @@ with tab_method:
     st.markdown(f"**Study design:** {design_text}")
     st.dataframe(pd.DataFrame([
         ("Main test", summary["test"],
-         "Compares average expression between groups; robust with " + (f"{summary['n_pairs']} pairs" if paired
-                                                                     else f"{summary['n_normal']} + {summary['n_tumour']} samples")),
+         "Compares average expression between groups; robust with "
+         + (f"{summary['n_pairs']} pairs" if paired else f"{summary['n_normal']} + {summary['n_tumour']} samples")),
         ("Robustness check", summary["robustness_test"], "Makes no assumption about the shape of the data"),
         ("Size of the difference", "log2 fold change", "+1 = twice as high in tumour; −1 = half as high"),
         ("Standardised effect size", summary["effect_size"], "Difference measured in standard deviations"),
         ("Multiple-testing correction", "Benjamini–Hochberg (q-value)",
          f"Testing {summary['genes_tested']:,} genes would give about {int(summary['genes_tested'] * 0.05):,} "
          "false hits at p < 0.05 by chance alone; q-values control that"),
-        ("Significance rule", f"q < {alpha} and |log2FC| ≥ {min_fc}", "Needs both strong evidence and a meaningful size"),
+        ("Significance rule", f"q < {alpha} and |log2FC| ≥ {min_fc}",
+         "Needs both strong evidence and a meaningful size"),
     ], columns=["Decision", "Choice", "Why"]), hide_index=True, width="stretch")
     if summary["genes_untestable"]:
         st.caption(f"{summary['genes_untestable']} genes could not be tested (no variation or too few values).")

@@ -5,7 +5,6 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 import pytest
-from sklearn.base import clone
 from sklearn.model_selection import StratifiedGroupKFold
 
 from bioinsight.analysis import ml
@@ -26,7 +25,8 @@ def trained(tmp_path_factory):
 def test_rank_transform_is_per_sample():
     g = pd.DataFrame({"a": [1.0, 5.0, 3.0], "b": [100.0, 0.0, 50.0]}, index=["x", "y", "z"])
     r = ml.rank_transform(g)
-    assert r["a"].tolist() == pytest.approx([1 / 3, 1.0, 2 / 3]) and r["b"].tolist() == pytest.approx([1.0, 1 / 3, 2 / 3])
+    assert r["a"].tolist() == pytest.approx([1 / 3, 1.0, 2 / 3])
+    assert r["b"].tolist() == pytest.approx([1.0, 1 / 3, 2 / 3])
 
 
 def test_cv_never_puts_a_patient_on_both_sides():

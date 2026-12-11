@@ -11,7 +11,6 @@ from bioinsight import llm
 from bioinsight.analysis import interpret as it
 from tests.test_eda import synthetic
 
-
 # ------------------------------------------------------------------ grounding check
 
 @pytest.mark.parametrize("text", [

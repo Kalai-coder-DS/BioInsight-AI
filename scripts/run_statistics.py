@@ -16,6 +16,7 @@ import pandas as pd
 
 from bioinsight.analysis.stats import StatsError, replication, run_de
 from bioinsight.config import ensure_directories, get_settings
+from bioinsight.logging_utils import run_logged
 
 
 def main() -> int:
@@ -41,7 +42,8 @@ def main() -> int:
         (out / f"{ds.accession}_de_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
         tables[role] = res.table
         print(f"  Design               {summary['design']} ({summary['test']}; check: {summary['robustness_test']})")
-        print(f"  Samples              Normal {summary['n_normal']}, Tumour {summary['n_tumour']}, pairs {summary['n_pairs']}")
+        print(f"  Samples              Normal {summary['n_normal']}, Tumour {summary['n_tumour']}, "
+              f"pairs {summary['n_pairs']}")
         print(f"  Genes tested         {summary['genes_tested']} (untestable: {summary['genes_untestable']})")
         print(f"  q < {s.fdr_alpha}             {summary['q_below_alpha_any_effect']} genes (any effect size)")
         print(f"  Significant          {summary['significant']} (q < {s.fdr_alpha} and |log2FC| >= "
@@ -67,4 +69,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(run_logged("run_statistics", main))

@@ -82,7 +82,7 @@ def test_correlation_symmetric_and_clustered_by_group():
     corr = eda.sample_correlation(genes, n_genes=100)
     assert np.allclose(corr.values, corr.values.T) and np.allclose(np.diag(corr.values), 1)
     order_labels = samples.loc[corr.index, "label"].tolist()
-    changes = sum(a != b for a, b in zip(order_labels, order_labels[1:]))
+    changes = sum(a != b for a, b in zip(order_labels, order_labels[1:], strict=False))
     assert changes == 1  # clustering puts all of one group together
 
 

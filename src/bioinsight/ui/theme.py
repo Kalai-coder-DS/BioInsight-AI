@@ -17,7 +17,7 @@ PALETTE = {
     "amber": "#F2B84B",
     "coral": "#F17C70",
     "text_primary": "#18332F",
-    "text_secondary": "#647A74",
+    "text_secondary": "#566B66",
     "background": "#F5F9F7",
 }
 
@@ -27,19 +27,19 @@ GROUP_COLOURS = {"Normal": PALETTE["dark_teal"], "Tumour": PALETTE["coral"]}
 _CSS = """
 <style>
 .bi-hero {padding: 1.6rem 1.8rem; border-radius: 14px;
-          background: linear-gradient(135deg, #102D2B 0%, #167D70 100%); color: #E8F3EF;
+          background: linear-gradient(135deg, #102D2B 0%, #136B60 100%); color: #E8F3EF;
           margin-bottom: 1.2rem;}
 .bi-hero h1 {color: #FFFFFF; font-size: 2.1rem; margin: 0 0 .3rem 0; padding: 0;}
 .bi-hero p {color: #E8F3EF; margin: 0; font-size: 1.05rem;}
 .bi-hero .bi-tag {display: inline-block; margin-top: .8rem; padding: .2rem .7rem;
                   border-radius: 999px; background: rgba(91,198,172,.25); font-size: .85rem;}
 .bi-card {border: 1px solid rgba(22,125,112,.25); border-radius: 12px; padding: 1rem 1.1rem;
-          background: rgba(232,243,239,.55); height: 100%;}
+          background: rgba(22,125,112,.08); height: 100%;}
 .bi-card .bi-label {font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; opacity: .75;}
 .bi-card .bi-value {font-size: 1.6rem; font-weight: 700; margin: .15rem 0;}
 .bi-card .bi-note {font-size: .85rem; opacity: .8;}
 .bi-status-ok {color: #167D70; font-weight: 600;}
-.bi-status-wait {color: #B7811F; font-weight: 600;}
+.bi-status-wait {color: #8A5F12; font-weight: 600;}
 </style>
 """
 

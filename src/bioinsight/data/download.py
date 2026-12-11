@@ -10,7 +10,7 @@ import hashlib
 import json
 import time
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -115,7 +115,7 @@ def fetch(url: str, accession: str, kind: str, raw_dir: Path, *, force: bool = F
         path=dest.name,
         size_bytes=dest.stat().st_size,
         sha256=sha256_of(dest),
-        downloaded_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        downloaded_at=datetime.now(UTC).isoformat(timespec="seconds"),
     )
     manifest[dest.name] = asdict(record)
     save_manifest(raw_dir, manifest)

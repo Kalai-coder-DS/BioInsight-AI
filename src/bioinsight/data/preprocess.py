@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
@@ -158,7 +158,7 @@ def process_dataset(series_path: Path, annotation_path: Path, dataset: DatasetIn
     report = QCReport(
         accession=sm.accession,
         platform_declared=platforms,
-        created_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        created_at=datetime.now(UTC).isoformat(timespec="seconds"),
         samples_total=int(len(samples)),
         samples_by_label={k: int(v) for k, v in by_label.items()},
         probes_in_matrix=int(len(sm.expression)),

@@ -71,7 +71,8 @@ def find_api_key(env_var: str, secrets: dict | None = None) -> str | None:
 def status(enabled: bool, env_var: str, secrets: dict | None = None) -> tuple[bool, str]:
     """(ready, explanation) for the page. Never reveals the key itself."""
     if not enabled:
-        return False, "Turned off in config.yaml (llm: enabled: false). The rule-based text above is complete without it."
+        return False, ("Turned off in config.yaml (llm: enabled: false). The rule-based text above is complete "
+                       "without it.")
     if not package_installed():
         return False, "The optional 'anthropic' package is not installed. Install requirements-llm.txt to use this."
     if find_api_key(env_var, secrets) is None:
@@ -112,10 +113,12 @@ def reword(findings: list[Finding], *, client=None, api_key: str | None = None, 
     except Exception as exc:                           # map SDK errors to a friendly message
         return LLMResult(False, "", model=model, message=_friendly(exc, import_errors))
     if response.stop_reason == "refusal":
-        return LLMResult(False, "", model=model, message="The model declined this request. The rule-based text is shown instead.")
+        return LLMResult(False, "", model=model,
+                         message="The model declined this request. The rule-based text is shown instead.")
     text = "".join(getattr(b, "text", "") for b in response.content if getattr(b, "type", "") == "text").strip()
     if response.stop_reason == "max_tokens":
-        return LLMResult(False, "", model=model, message="The answer was cut off before it finished, so it was discarded.")
+        return LLMResult(False, "", model=model,
+                         message="The answer was cut off before it finished, so it was discarded.")
     if not text:
         return LLMResult(False, "", model=model, message="The model returned no text.")
     bad = ungrounded_numbers(text, all_evidence(findings))
@@ -146,5 +149,6 @@ def _friendly(exc: Exception, types: dict) -> str:
         if isinstance(exc, types["conn"]):
             return "Could not reach the API. Check your internet connection or proxy."
     if exc.__class__.__name__ in ("CredentialsError", "AnthropicError"):
-        return "No credential found. Set the API key as an environment variable, in .streamlit/secrets.toml, or run 'ant auth login'."
+        return ("No credential found. Set the API key as an environment variable, in .streamlit/secrets.toml, "
+                "or run 'ant auth login'.")
     return f"The AI rewording failed ({exc.__class__.__name__})."

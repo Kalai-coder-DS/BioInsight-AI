@@ -16,6 +16,7 @@ import pandas as pd
 
 from bioinsight.analysis.ml import MLError, save_results, train_and_evaluate
 from bioinsight.config import ensure_directories, get_settings
+from bioinsight.logging_utils import run_logged
 
 
 def main() -> int:
@@ -57,4 +58,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(run_logged("train_models", main))

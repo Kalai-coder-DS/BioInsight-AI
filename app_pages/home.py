@@ -123,7 +123,7 @@ with st.expander("Build progress", icon=":material/construction:"):
         ("7", "Machine learning", "Complete"),
         ("8", "AI-powered interpretation", "Complete"),
         ("9", "Interactive dashboard development", "Complete"),
-        ("10", "Testing and quality assurance", "Planned"),
+        ("10", "Testing and quality assurance", "Complete"),
         ("11", "Optimisation and deployment", "Planned"),
         ("12", "Documentation and portfolio preparation", "Planned"),
     ]

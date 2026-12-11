@@ -19,6 +19,7 @@ from bioinsight.data.download import load_manifest
 from bioinsight.data.geo_parser import SeriesMatrixError
 from bioinsight.data.labels import LabelError
 from bioinsight.data.preprocess import QCReport, ValidationError, process_dataset, save_outputs
+from bioinsight.logging_utils import run_logged
 
 
 def _raw_file(manifest: dict, accession: str, kind: str):
@@ -88,4 +89,4 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(run_logged("preprocess", main))

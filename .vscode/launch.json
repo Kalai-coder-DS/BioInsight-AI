@@ -68,6 +68,24 @@
       "module": "pytest",
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal"
+    },
+    {
+      "name": "Tests with coverage (Phase 10)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["--cov"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Lint (Phase 10)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "ruff",
+      "args": ["check", "."],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
     }
   ]
 }

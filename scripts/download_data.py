@@ -15,6 +15,7 @@ import sys
 
 from bioinsight.config import dataset_by_key, ensure_directories, get_settings
 from bioinsight.data.download import DownloadError, fetch, fetch_first_available
+from bioinsight.logging_utils import run_logged
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -52,4 +53,4 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(run_logged("download_data", main))
