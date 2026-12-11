@@ -63,7 +63,7 @@ cd C:\Users\Kalai\Downloads\working_area\bioinsight-ai
 ## 8. Expected output
 
 - `ruff`: `All checks passed!`
-- `pytest`: `187 passed, 1 skipped, 1 deselected` on your laptop, the same as Phase 11 (the slow test
+- `pytest`: `191 passed, 1 skipped, 1 deselected` on your laptop (the slow test
   is deselected by default; one AI test is skipped when its optional package is missing).
 - App: About page shows the new sections; Home shows all 12 phases Complete; sidebar caption shows Version 1.0.0.
 
@@ -72,7 +72,8 @@ cd C:\Users\Kalai\Downloads\working_area\bioinsight-ai
 | Check | Result |
 | --- | --- |
 | `ruff check .` | All checks passed |
-| Full suite including slow test (`pytest -m ""`) | 189 passed |
+| Full suite including slow test (`pytest -m ""`) | 193 passed |
+| Fix: Exploratory analysis showed 0 patients with both samples | Now counted with the same rule as preprocessing; 4 new tests |
 | Relative links in README and docs | All resolve (screenshot links are inside a comment until you add images) |
 | Attribution scan | No AI attribution lines in any file |
 

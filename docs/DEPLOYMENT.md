@@ -55,6 +55,8 @@ and prepares its own data.
 | Data after a restart | The server's disk is temporary. After a reboot or sleep, press **Set up data now** again. |
 | Two visitors at once | A lock file stops two setups running together; the second visitor sees "already being prepared". |
 | Updating | Every push to `main` on GitHub redeploys the app automatically. |
+| "More than one requirement file" warning | Harmless. Streamlit Cloud sees both `requirements.txt` and `pyproject.toml` and uses `requirements.txt`. |
+| "Oh no. Error running app" right after "Welcome to Streamlit!" in the log | Streamlit was waiting for its first-run e-mail question, so the health check failed. Fixed in `.streamlit/config.toml` with `headless = true`. If you see it, check that file was pushed, then choose **Reboot app**. |
 | Something went wrong | In the app's menu choose **Manage app** to see the logs; copy the red error text into the project thread. If it says the app went over its resource limits, choose **Reboot** and press Set up data now again. |
 
 Limits quoted from the Streamlit documentation (they may change without notice):

@@ -98,7 +98,7 @@ Each step only reads what earlier steps wrote, so any step can be re-run alone.
 
 ## 5. Quality
 
-- 189 automated tests (unit, end-to-end on synthetic GEO-shaped data, accessibility contrast, edge
+- 193 automated tests (unit, end-to-end on synthetic GEO-shaped data, accessibility contrast, edge
   cases and one real-size performance test marked `slow`).
 - `ruff` linting and about 94% line coverage.
 - GitHub Actions runs lint and the full suite on Windows and Ubuntu with Python 3.12 and 3.13.

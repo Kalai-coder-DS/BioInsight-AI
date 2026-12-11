@@ -222,3 +222,12 @@ def test_app_entry_point_adds_src_to_path():
         "assert pathlib.Path(sys.path[0]) == want, sys.path[0]"
     )
     subprocess.run([sys.executable, "-c", code], cwd=ROOT, check=True)
+
+
+def test_server_is_headless_for_cloud_but_launcher_opens_browser():
+    """Without headless = true, Streamlit Cloud waits for the first-run e-mail prompt and the app
+    fails its health check ("Oh no. Error running app")."""
+    import tomllib
+    cfg = tomllib.loads((ROOT / ".streamlit" / "config.toml").read_text(encoding="utf-8"))
+    assert cfg["server"]["headless"] is True
+    assert b"--server.headless false" in (ROOT / "run_app.bat").read_bytes()

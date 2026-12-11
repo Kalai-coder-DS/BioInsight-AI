@@ -3,7 +3,9 @@
 # the app menu (top right, Settings > Theme).
 
 [server]
-headless = false
+# true: never wait for the first-run e-mail prompt. Streamlit Community Cloud needs this, or the
+# app hangs at start-up and its health check fails. run_app.bat still opens your browser.
+headless = true
 runOnSave = false
 maxUploadSize = 50          # MB; uploaded datasets larger than this are rejected
 

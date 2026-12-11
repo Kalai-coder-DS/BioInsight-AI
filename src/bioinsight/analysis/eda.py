@@ -26,6 +26,21 @@ def class_summary(samples: pd.DataFrame) -> pd.DataFrame:
     return counts
 
 
+def pair_counts(samples: pd.DataFrame) -> tuple[int, int]:
+    """(patients, patients with exactly one Tumour and one Normal sample).
+
+    Counted with a cross-table of plain strings, so it does not depend on the label column's
+    dtype (string, categorical or object). Same rule as the pairing check in preprocessing.
+    """
+    s = samples.dropna(subset=["patient_id"])
+    if s.empty:
+        return 0, 0
+    table = pd.crosstab(s["patient_id"].astype(str), s["label"].astype(str))
+    normal = table["Normal"] if "Normal" in table else pd.Series(0, index=table.index)
+    tumour = table["Tumour"] if "Tumour" in table else pd.Series(0, index=table.index)
+    return int(len(table)), int(((normal == 1) & (tumour == 1)).sum())
+
+
 def sample_summary(genes: pd.DataFrame, samples: pd.DataFrame) -> pd.DataFrame:
     """Per-sample distribution statistics (rows = samples)."""
     values = genes.to_numpy(dtype=float)

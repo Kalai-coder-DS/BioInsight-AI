@@ -6,6 +6,10 @@ All notable changes, one entry per build phase. Versions follow `0.<phase>.0` du
 - README rewritten as the project front page (results, architecture diagram, quick start, quality).
 - New `docs/ARCHITECTURE.md`, `docs/METHODS.md` (with references) and this changelog.
 - About page: how the analysis works, fuller limitations, references and responsible use.
+- Fix: Exploratory analysis page showed 0 patients with both a tumour and a normal sample; it now
+  uses the same pairing rule as preprocessing (60 for GSE19804).
+- Fix: the app now starts on Streamlit Community Cloud (`headless = true`, so Streamlit no longer
+  waits for its first-run e-mail prompt); `run_app.bat` still opens the browser.
 - First stable release.
 
 ## 0.11.0: Phase 11, Optimisation and deployment

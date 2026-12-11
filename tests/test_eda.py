@@ -108,3 +108,17 @@ def test_pair_shift_one_row_per_complete_pair():
     shifts = eda.pair_shift(eda.run_pca(genes, samples, n_genes=100))
     assert len(shifts) == 9
     assert (np.sign(shifts["d_PC1"]) == np.sign(shifts["d_PC1"].iloc[0])).all()
+
+
+@pytest.mark.parametrize("dtype", ["str", "category", "object"])
+def test_pair_counts_any_label_dtype(dtype):
+    samples = pd.DataFrame({
+        "label": ["Normal", "Tumour", "Normal", "Tumour", "Tumour", "Normal"],
+        "patient_id": ["1", "1", "2", "2", "3", None],
+    }).astype({"label": dtype})
+    assert eda.pair_counts(samples) == (3, 2)
+
+
+def test_pair_counts_duplicate_tumour_not_a_pair():
+    samples = pd.DataFrame({"label": ["Normal", "Tumour", "Tumour"], "patient_id": ["7", "7", "7"]})
+    assert eda.pair_counts(samples) == (1, 0)

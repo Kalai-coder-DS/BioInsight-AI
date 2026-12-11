@@ -107,7 +107,7 @@ about 20 seconds; the app's pages open in about 2 seconds or less.
 
 ## Quality
 
-- 189 automated tests: unit tests, an end-to-end pipeline test, app page tests, edge cases,
+- 193 automated tests: unit tests, an end-to-end pipeline test, app page tests, edge cases,
   accessibility (WCAG colour contrast in light and dark mode), and a real-size performance test.
 - 94% line and branch coverage; `ruff` code-style check clean.
 - GitHub Actions runs everything on Windows and Linux, Python 3.12 and 3.13, on every push.

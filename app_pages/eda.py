@@ -95,9 +95,8 @@ with tab_samples:
     with left:
         st.plotly_chart(charts.class_bar(counts), width="stretch")
     with right:
-        pairs = samples.dropna(subset=["patient_id"]).groupby("patient_id")["label"].agg(lambda s: set(s))
-        complete = int(sum(v == {"Normal", "Tumour"} for v in pairs))
-        st.metric("Patients", len(pairs))
+        n_patients, complete = eda.pair_counts(samples)
+        st.metric("Patients", n_patients)
         st.metric("Patients with both a tumour and a normal sample", complete)
         st.dataframe(counts.assign(share=counts["share"].map("{:.0%}".format)), hide_index=True, width="stretch")
 
