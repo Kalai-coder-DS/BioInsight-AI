@@ -35,8 +35,10 @@ PAGES = {
     ],
     "Insights": [
         st.Page("app_pages/interpretation.py", title="AI interpretation", icon=":material/lightbulb:"),
+        st.Page("app_pages/report.py", title="Report", icon=":material/summarize:"),
     ],
     "Reference": [
+        st.Page("app_pages/glossary.py", title="Glossary", icon=":material/menu_book:"),
         st.Page("app_pages/about.py", title="About and limitations", icon=":material/info:"),
     ],
 }

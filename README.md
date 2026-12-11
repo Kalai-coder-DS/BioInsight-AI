@@ -22,7 +22,8 @@ with technical detail on demand.
 | 6 | Gene expression intelligence | Complete |
 | 7 | Machine learning | Complete |
 | 8 | AI-powered interpretation (evidence-linked, number-checked; optional Claude rewording) | Complete |
-| 9 to 12 | Dashboard, QA, deployment, docs | Planned |
+| 9 | Interactive dashboard (results overview, guided tour, glossary, report builder) | Complete |
+| 10 to 12 | QA, deployment, docs | Planned |
 
 ## Quick start (Windows, PowerShell)
 

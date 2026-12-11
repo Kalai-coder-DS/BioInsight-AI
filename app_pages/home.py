@@ -1,17 +1,20 @@
-"""Home page: project purpose, build progress and environment status."""
+"""Home dashboard: headline results, workflow status, a guided tour of the app, and build progress."""
 
 from __future__ import annotations
 
 import pandas as pd
 import streamlit as st
 
+from bioinsight.analysis.stats import StatsError
 from bioinsight.config import get_settings
-from bioinsight.data.preprocess import load_report
+from bioinsight.dashboard import next_step, workflow_status
 from bioinsight.environment import check_packages, python_ok, python_version
-from bioinsight.ui.theme import apply_theme, explain, hero, kpi_card
+from bioinsight.ui.results import load_results
+from bioinsight.ui.theme import apply_theme, explain, hero, kpi_card, nav_link
 
 settings = get_settings()
 apply_theme()
+P, V = settings.primary_dataset, settings.validation_dataset
 
 hero(
     "BioInsight AI",
@@ -20,51 +23,111 @@ hero(
 )
 
 explain(
-    what="Introduces the platform and shows how far the build has progressed.",
-    why="You should always know which analyses exist yet and which are still to come.",
-    how_to_read="The cards summarise the chosen datasets; the table lists every build phase and its status.",
-    meaning="Only pages for completed phases appear in the sidebar. Nothing shown here is a scientific result yet.",
-    technical=(
-        f"Primary dataset: **{settings.primary_dataset.accession}** ({settings.primary_dataset.platform}). "
-        f"External validation: **{settings.validation_dataset.accession}** "
-        f"({settings.validation_dataset.platform}). Data is downloaded in Phase 3."
-    ),
+    what="A one-screen overview: the main results, what still needs to run, and where to go next.",
+    why="You can see the big picture in a minute, then open the page that answers your question.",
+    how_to_read="The four cards are headline numbers from the analysis. 'Key messages' are the checked plain-English "
+                "summaries. The tour below lists each page and the question it answers.",
+    meaning="Every number here comes from the same results as the detailed pages. Click through to check any of them.",
+    technical=f"Primary dataset **{P.accession}** ({P.platform}), paired design. External validation "
+              f"**{V.accession}** ({V.platform}), unpaired. Thresholds: q < {settings.fdr_alpha}, "
+              f"|log2FC| ≥ {settings.min_abs_log2_fold_change} (config.yaml).",
 )
 
-c1, c2, c3 = st.columns(3)
-with c1:
-    kpi_card("Primary dataset", settings.primary_dataset.accession, "Tumour vs paired normal lung tissue")
-with c2:
-    kpi_card("Validation dataset", settings.validation_dataset.accession, "Independent cohort for testing")
-with c3:
-    report = load_report(settings.paths["processed_data"], settings.primary_dataset.accession)
-    if report:
-        kpi_card("Data processed", "Yes", f"{report['samples_total']} samples, {report['genes']:,} genes")
-    else:
-        kpi_card("Data processed", "Not yet", "Run download_data.py, then preprocess.py")
+# ------------------------------------------------------------------ headline results
+try:
+    results = load_results(settings)
+except StatsError as exc:
+    results = None
+    st.error(f"The analysis could not run: {exc}", icon=":material/error:")
 
-st.subheader("Build progress")
-phases = [
-    ("1", "Project planning and scientific research", "Complete"),
-    ("2", "Environment and project architecture", "Complete"),
-    ("3", "Data acquisition and processing",
-     "Complete" if load_report(settings.paths["processed_data"], settings.primary_dataset.accession)
-     else "Code ready; run the download and preprocess scripts"),
-    ("4", "Exploratory data analysis", "Complete"),
-    ("5", "Statistical analysis", "Complete"),
-    ("6", "Gene expression intelligence", "Complete"),
-    ("7", "Machine learning", "Complete"),
-    ("8", "AI-powered interpretation", "Complete"),
-    ("9", "Interactive dashboard development", "Planned"),
-    ("10", "Testing and quality assurance", "Planned"),
-    ("11", "Optimisation and deployment", "Planned"),
-    ("12", "Documentation and portfolio preparation", "Planned"),
+if results is not None:
+    ev = {f.id: f.evidence for f in results.findings}
+    data_p = ev.get(f"data_{P.accession}", {})
+    de = ev.get(f"de_{P.accession}", {})
+    rep = ev.get("replication", {})
+    ext = ev.get("ml_external")
+    c1, c2, c3, c4 = st.columns(4)
+    with c1:
+        kpi_card("Samples analysed", f"{data_p.get('tumour_samples', 0) + data_p.get('normal_samples', 0):,}",
+                 f"{data_p.get('complete_pairs', 0)} patient pairs, {P.accession}")
+    with c2:
+        kpi_card("Genes clearly changed", f"{de.get('significant', 0):,}",
+                 f"{de.get('higher_in_tumour', 0):,} up, {de.get('lower_in_tumour', 0):,} down in tumour")
+    with c3:
+        share = rep.get("same_direction_share")
+        kpi_card("Same direction in 2nd study", f"{share * 100:.0f}%" if share is not None else "–",
+                 f"{rep.get('same_direction', 0):,} of {rep.get('measured_in_validation', 0):,} genes in {V.accession}")
+    with c4:
+        if ext:
+            kpi_card("Model AUC, new study", f"{ext['external_auc']:.2f}", f"tested once on {V.accession}")
+        else:
+            kpi_card("Model AUC, new study", "Not yet", "train models to see this")
+
+    st.subheader("Key messages")
+    keys = [f for f in results.findings if f.id.startswith(("pca_", "de_", "replication", "ml_external"))]
+    for f in keys:
+        st.markdown(f"- **{f.title}{'' if f.title.endswith('?') else '.'}** {f.text}")
+    nav_link("app_pages/interpretation.py", "See every finding with its evidence",
+             ":material/lightbulb:")
+else:
+    st.info("No results yet. Follow the steps below to download and process the data.",
+            icon=":material/hourglass_empty:")
+
+# ------------------------------------------------------------------ workflow
+st.subheader("Workflow")
+steps = workflow_status(settings)
+nxt = next_step(steps)
+st.dataframe(pd.DataFrame({"Step": [s.name for s in steps],
+                           "Status": ["Done" if s.done else "To do" for s in steps]}),
+             hide_index=True, width="stretch")
+if nxt:
+    st.markdown(f"**Next step:** {nxt.name}. In the VS Code terminal, run:")
+    st.code(nxt.command, language="powershell")
+else:
+    st.success("Every step has been run. Results are up to date with the saved files.", icon=":material/task_alt:")
+
+# ------------------------------------------------------------------ guided tour
+st.subheader("Guided tour")
+TOUR = [
+    ("app_pages/data_processing.py", "Data processing report", ":material/fact_check:",
+     "Is the data complete and trustworthy?"),
+    ("app_pages/eda.py", "Exploratory analysis", ":material/insights:",
+     "Do tumour and normal samples look different overall?"),
+    ("app_pages/statistics.py", "Statistical analysis", ":material/science:",
+     "Which genes change, and how sure are we?"),
+    ("app_pages/gene_explorer.py", "Gene expression explorer", ":material/genetics:",
+     "What does one gene do? Which genes are worth a closer look?"),
+    ("app_pages/machine_learning.py", "Machine learning", ":material/model_training:",
+     "Can a model recognise tumour tissue in new patients?"),
+    ("app_pages/interpretation.py", "AI interpretation", ":material/lightbulb:",
+     "What does it all mean, in plain English?"),
+    ("app_pages/report.py", "Report", ":material/summarize:", "How do I share the results?"),
+    ("app_pages/glossary.py", "Glossary", ":material/menu_book:", "What does this word mean?"),
 ]
-st.dataframe(
-    pd.DataFrame(phases, columns=["Phase", "Goal", "Status"]),
-    hide_index=True,
-    width="stretch",
-)
+cols = st.columns(2)
+for i, (path, label, icon, question) in enumerate(TOUR):
+    with cols[i % 2].container(border=True):
+        nav_link(path, f"{i + 1}. {label}", icon)
+        st.caption(question)
+
+# ------------------------------------------------------------------ build progress and environment
+with st.expander("Build progress", icon=":material/construction:"):
+    phases = [
+        ("1", "Project planning and scientific research", "Complete"),
+        ("2", "Environment and project architecture", "Complete"),
+        ("3", "Data acquisition and processing", "Complete" if results is not None
+         else "Code ready; run the download and preprocess scripts"),
+        ("4", "Exploratory data analysis", "Complete"),
+        ("5", "Statistical analysis", "Complete"),
+        ("6", "Gene expression intelligence", "Complete"),
+        ("7", "Machine learning", "Complete"),
+        ("8", "AI-powered interpretation", "Complete"),
+        ("9", "Interactive dashboard development", "Complete"),
+        ("10", "Testing and quality assurance", "Planned"),
+        ("11", "Optimisation and deployment", "Planned"),
+        ("12", "Documentation and portfolio preparation", "Planned"),
+    ]
+    st.dataframe(pd.DataFrame(phases, columns=["Phase", "Goal", "Status"]), hide_index=True, width="stretch")
 
 with st.expander("Environment check", icon=":material/settings:"):
     ok_py = python_ok(settings.minimum_python)

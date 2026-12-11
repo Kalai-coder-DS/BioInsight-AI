@@ -41,7 +41,8 @@ def synthetic_project(tmp_path, monkeypatch):
     return tmp_path
 
 
-@pytest.mark.parametrize("page", ["app_pages/eda.py", "app_pages/data_processing.py", "app_pages/home.py", "app_pages/statistics.py", "app_pages/gene_explorer.py", "app_pages/machine_learning.py", "app_pages/interpretation.py"])
+@pytest.mark.parametrize("page", ["app_pages/eda.py", "app_pages/data_processing.py", "app_pages/home.py", "app_pages/statistics.py", "app_pages/gene_explorer.py", "app_pages/machine_learning.py", "app_pages/interpretation.py",
+                                  "app_pages/report.py", "app_pages/glossary.py"])
 def test_page_renders_with_data(synthetic_project, page):
     at = AppTest.from_file(str(ROOT / page), default_timeout=60).run()
     assert not at.exception, at.exception
@@ -115,3 +116,29 @@ def test_interpret_script_writes_report(synthetic_project, capsys):
     assert "Number check: PASSED" in out and "No saved model results" in out
     report = (synthetic_project / "results" / "interpretation.md").read_text(encoding="utf-8")
     assert "## Caveats and limits" in report
+
+
+def test_home_dashboard_with_data(synthetic_project):
+    at = AppTest.from_file(str(ROOT / "app_pages/home.py"), default_timeout=60).run()
+    assert not at.exception
+    text = " ".join(m.value for m in at.markdown)
+    assert "Key messages" in " ".join(h.value for h in at.subheader) and "Genes clearly changed" in text
+    assert any("statistics" in c.value for c in at.code)       # next step: run_statistics
+
+
+def test_report_page_sections_and_downloads(synthetic_project):
+    at = AppTest.from_file(str(ROOT / "app_pages/report.py"), default_timeout=60).run()
+    assert not at.exception
+    at.multiselect[0].set_value([]).run()
+    assert any("at least one section" in w.value for w in at.warning)
+    at.multiselect[0].set_value(["summary", "genes"]).run()
+    assert not at.exception
+
+
+def test_glossary_page_search(synthetic_project):
+    at = AppTest.from_file(str(ROOT / "app_pages/glossary.py"), default_timeout=30).run()
+    assert not at.exception
+    at.text_input[0].set_value("leakage").run()
+    assert any(e.label == "Data leakage" for e in at.expander)
+    at.text_input[0].set_value("zzzz").run()
+    assert any("No term matches" in w.value for w in at.warning)

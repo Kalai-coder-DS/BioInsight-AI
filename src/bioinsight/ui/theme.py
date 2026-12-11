@@ -78,3 +78,12 @@ def explain(what: str, why: str, how_to_read: str, meaning: str, technical: str 
         if technical:
             with st.expander("Technical details"):
                 st.markdown(technical)
+
+
+def nav_link(page: str, label: str, icon: str | None = None) -> None:
+    """st.page_link that degrades to plain text when the page is run on its own (tests, single-file runs)."""
+    from streamlit.errors import StreamlitPageNotFoundError
+    try:
+        st.page_link(page, label=label, icon=icon)
+    except StreamlitPageNotFoundError:
+        st.markdown(f"**{label}**")
