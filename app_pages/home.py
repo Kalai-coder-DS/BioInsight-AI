@@ -5,6 +5,7 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
+from bioinsight import pipeline
 from bioinsight.analysis.stats import StatsError
 from bioinsight.config import get_settings
 from bioinsight.dashboard import next_step, workflow_status
@@ -83,6 +84,25 @@ st.dataframe(pd.DataFrame({"Step": [s.name for s in steps],
 if nxt:
     st.markdown(f"**Next step:** {nxt.name}. In the VS Code terminal, run:")
     st.code(nxt.command, language="powershell")
+    st.markdown("Or let the app run every remaining step for you. The first time, this downloads both studies "
+                "from NCBI GEO and takes a few minutes.")
+    if st.button("Set up data now", icon=":material/play_circle:", type="primary"):
+        with st.status("Preparing the data...", expanded=True) as status:
+            try:
+                done = pipeline.run_remaining(settings, on_step=lambda name: st.write(f"Running: {name}..."))
+            except pipeline.PipelineBusy as exc:
+                done = []
+                status.update(label=str(exc), state="error")
+            for r in done:
+                with st.expander(f"{'Done' if r.ok else 'Failed'}: {r.step} ({r.seconds:.0f} s)",
+                                 expanded=not r.ok):
+                    st.code(r.output or "(no output)", language="text")
+            if done and all(r.ok for r in done):
+                status.update(label="All steps finished. Reloading the results...", state="complete")
+                st.cache_data.clear()
+                st.rerun()
+            elif done:
+                status.update(label=f"Stopped at: {done[-1].step}. See the message below.", state="error")
 else:
     st.success("Every step has been run. Results are up to date with the saved files.", icon=":material/task_alt:")
 
@@ -124,7 +144,7 @@ with st.expander("Build progress", icon=":material/construction:"):
         ("8", "AI-powered interpretation", "Complete"),
         ("9", "Interactive dashboard development", "Complete"),
         ("10", "Testing and quality assurance", "Complete"),
-        ("11", "Optimisation and deployment", "Planned"),
+        ("11", "Optimisation and deployment", "Complete"),
         ("12", "Documentation and portfolio preparation", "Planned"),
     ]
     st.dataframe(pd.DataFrame(phases, columns=["Phase", "Goal", "Status"]), hide_index=True, width="stretch")

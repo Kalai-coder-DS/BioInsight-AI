@@ -46,7 +46,7 @@ def train_now():
     st.cache_data.clear()
 
 
-@st.cache_data
+@st.cache_data(max_entries=16)
 def load_results(mtime: float):
     def read(name):
         return pd.read_parquet(res_dir / name)

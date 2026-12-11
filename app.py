@@ -6,9 +6,18 @@ Pages are registered here; later phases add their pages to PAGES.
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import streamlit as st
 
-from bioinsight.config import ensure_directories, get_settings
+# Hosted services such as Streamlit Community Cloud install requirements.txt but not this project
+# itself, so make the src/ folder importable. Harmless when `pip install -e .` was used.
+_SRC = Path(__file__).resolve().parent / "src"
+if str(_SRC) not in sys.path:
+    sys.path.insert(0, str(_SRC))
+
+from bioinsight.config import ensure_directories, get_settings  # noqa: E402
 
 st.set_page_config(
     page_title="BioInsight AI",

@@ -24,7 +24,13 @@ with technical detail on demand.
 | 8 | AI-powered interpretation (evidence-linked, number-checked; optional Claude rewording) | Complete |
 | 9 | Interactive dashboard (results overview, guided tour, glossary, report builder) | Complete |
 | 10 | Testing and quality assurance (180 tests, 93% coverage, lint, accessibility, CI) | Complete |
-| 11 to 12 | Deployment, docs | Planned |
+| 11 | Optimisation and deployment (one-click Windows launchers, in-app data setup, Streamlit Cloud guide) | Complete |
+| 12 | Documentation and portfolio preparation | Planned |
+
+## Easiest start (Windows)
+
+Double-click `setup_windows.bat` once, then `run_app.bat` every time. On the Home page press
+**Set up data now**. To publish the app online for free, follow [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Quick start (Windows, PowerShell)
 

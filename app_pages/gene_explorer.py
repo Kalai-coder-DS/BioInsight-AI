@@ -26,18 +26,18 @@ def _key(ds):
     return str(p["genes"]), str(p["samples"]), max(p["genes"].stat().st_mtime, p["samples"].stat().st_mtime)
 
 
-@st.cache_data(show_spinner="Loading expression data...")
+@st.cache_data(max_entries=16, show_spinner="Loading expression data...")
 def load(genes_path: str, samples_path: str, mtime: float):
     return pd.read_parquet(genes_path), pd.read_parquet(samples_path)
 
 
-@st.cache_data(show_spinner="Testing every gene...")
+@st.cache_data(max_entries=16, show_spinner="Testing every gene...")
 def de(genes_path: str, samples_path: str, mtime: float, paired: bool, alpha: float, min_fc: float):
     g, s = load(genes_path, samples_path, mtime)
     return run_de(g, s, paired=paired, alpha=alpha, min_abs_log2fc=min_fc).table
 
 
-@st.cache_data(show_spinner="Scoring candidates...")
+@st.cache_data(max_entries=16, show_spinner="Scoring candidates...")
 def candidates(pk, vk, alpha, min_fc, consistency, robust, replicate):
     pg, ps = load(*pk)
     pde = de(*pk, True, alpha, min_fc)

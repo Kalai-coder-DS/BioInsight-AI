@@ -15,7 +15,7 @@ settings = get_settings()
 apply_theme()
 
 
-@st.cache_data(show_spinner="Testing every gene (about a second)...")
+@st.cache_data(max_entries=16, show_spinner="Testing every gene (about a second)...")
 def cached_de(genes_path: str, samples_path: str, mtime: float, paired: bool, alpha: float, min_fc: float):
     genes, samples = pd.read_parquet(genes_path), pd.read_parquet(samples_path)
     res = run_de(genes, samples, paired=paired, alpha=alpha, min_abs_log2fc=min_fc)

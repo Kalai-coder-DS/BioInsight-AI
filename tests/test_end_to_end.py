@@ -48,7 +48,8 @@ def _raw_dataset(raw: Path, accession: str, platform: str, n_tumour: int, n_norm
     for path, acc, kind in ((series, accession, "series_matrix"), (annot, platform, "annotation")):
         out[path.name] = {"accession": acc, "kind": kind, "url": "synthetic://test", "path": path.name,
                           "size_bytes": path.stat().st_size,
-                          "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+                          "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                          "downloaded_at": "SYNTHETIC"}
     return out
 
 
@@ -128,3 +129,92 @@ def test_preprocess_without_raw_files_fails_cleanly(tmp_path, monkeypatch, capsy
     monkeypatch.setenv("BIOINSIGHT_CONFIG", str(tmp_path / "config.yaml"))
     assert _script("preprocess").main([]) != 0
     assert "Raw files not found" in capsys.readouterr().out
+
+
+# ------------------------------------------------------------------ in-app pipeline ("Set up data now")
+
+@pytest.fixture()
+def raw_project(tmp_path, monkeypatch):
+    shutil.copy(ROOT / "config.yaml", tmp_path / "config.yaml")
+    raw = tmp_path / "data" / "raw"
+    raw.mkdir(parents=True)
+    manifest = {**_raw_dataset(raw, "GSE19804", "GPL570", 12, 12, seed=1),
+                **_raw_dataset(raw, "GSE10072", "GPL96", 10, 8, seed=2)}
+    (raw / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    monkeypatch.setenv("BIOINSIGHT_CONFIG", str(tmp_path / "config.yaml"))
+    monkeypatch.chdir(ROOT)
+    return tmp_path
+
+
+def test_pipeline_runs_remaining_steps_in_app(raw_project):
+    from bioinsight import pipeline
+    from bioinsight.config import get_settings
+    s = get_settings()
+    assert pipeline.remaining_steps(s)[0] == "Clean and check the data"     # download already done
+    seen = []
+    results = pipeline.run_remaining(s, on_step=seen.append)
+    assert [r.step for r in results] == seen and len(results) == 4
+    assert all(r.ok for r in results), [r.output for r in results if not r.ok]
+    assert "Number check: PASSED" in results[-1].output
+    assert pipeline.remaining_steps(s) == []
+    assert not (s.paths["results"] / pipeline.LOCK_NAME).exists()          # lock released
+
+
+def test_pipeline_stops_at_first_failure(raw_project, monkeypatch):
+    from bioinsight import pipeline
+    from bioinsight.config import get_settings
+    monkeypatch.setattr(pipeline, "run_script", lambda script: (1, f"[FAIL] {script} broke"))
+    results = pipeline.run_remaining(get_settings())
+    assert len(results) == 1 and not results[0].ok and "preprocess broke" in results[0].output
+
+
+def test_pipeline_lock_blocks_second_run_and_clears_stale(raw_project):
+    import os
+    import time as _time
+
+    from bioinsight import pipeline
+    from bioinsight.config import get_settings
+    res_dir = get_settings().paths["results"]
+    with pipeline.pipeline_lock(res_dir):
+        with pytest.raises(pipeline.PipelineBusy):
+            with pipeline.pipeline_lock(res_dir):
+                pass
+    lock = res_dir / pipeline.LOCK_NAME
+    lock.write_text("left by a crash")
+    old = _time.time() - pipeline.STALE_AFTER_S - 10
+    os.utime(lock, (old, old))
+    with pipeline.pipeline_lock(res_dir):                                  # stale lock is replaced
+        pass
+
+
+def test_script_exception_is_reported_not_raised(raw_project, monkeypatch):
+    from bioinsight import pipeline
+
+    class Boom:
+        @staticmethod
+        def main():
+            raise ValueError("bad input")
+    monkeypatch.setattr(pipeline, "_load", lambda script: Boom)
+    code, out = pipeline.run_script("anything")
+    assert code == 1 and "ValueError: bad input" in out
+
+
+def test_data_page_with_old_manifest_missing_a_column(raw_project):
+    raw = raw_project / "data" / "raw" / "manifest.json"
+    manifest = json.loads(raw.read_text())
+    for rec in manifest.values():
+        rec.pop("downloaded_at")
+    raw.write_text(json.dumps(manifest))
+    from bioinsight import pipeline
+    assert pipeline.run_script("preprocess")[0] == 0
+    at = AppTest.from_file(str(ROOT / "app_pages/data_processing.py"), default_timeout=60).run()
+    assert not at.exception, at.exception
+
+
+def test_home_set_up_button(raw_project):
+    at = AppTest.from_file(str(ROOT / "app_pages/home.py"), default_timeout=180).run()
+    assert not at.exception
+    button = next(b for b in at.button if b.label == "Set up data now")
+    button.click().run()
+    assert not at.exception
+    assert any("Every step has been run" in s.value for s in at.success)

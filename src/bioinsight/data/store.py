@@ -9,13 +9,13 @@ import pandas as pd
 import streamlit as st
 
 
-@st.cache_data(show_spinner="Loading processed data...")
+@st.cache_data(max_entries=16, show_spinner="Loading processed data...")
 def load_table(path: str, mtime: float) -> pd.DataFrame:
     """mtime is part of the cache key, so a re-run of preprocessing refreshes the cache."""
     return pd.read_parquet(path)
 
 
-@st.cache_data
+@st.cache_data(max_entries=16)
 def load_json(path: str, mtime: float) -> dict:
     return json.loads(Path(path).read_text(encoding="utf-8"))
 

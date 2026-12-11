@@ -52,7 +52,7 @@ def _mtime(paths) -> float:
     return max((p.stat().st_mtime for p in paths if p.exists()), default=0.0)
 
 
-@st.cache_data(show_spinner="Gathering every result (a few seconds the first time)...")
+@st.cache_data(max_entries=4, show_spinner="Gathering every result (a few seconds the first time)...")
 def _load(files: tuple[str, ...], results_dir: str, accs: tuple[str, str], alpha: float, min_fc: float,
           data_mtime: float, ml_mtime: float) -> Results:
     pg, ps, vg, vs = (pd.read_parquet(f) for f in files)

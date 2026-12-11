@@ -197,3 +197,28 @@ def test_real_size_pipeline_fits_a_laptop():
     t_train = time.perf_counter() - t
     assert t_train < 300 and res.external.loc["Logistic regression", "roc_auc"] > 0.9
     print(f"\nfindings {t_find:.1f} s, training {t_train:.1f} s")
+
+
+def test_windows_launchers_use_crlf_and_the_venv():
+    for name in ("setup_windows.bat", "run_app.bat"):
+        data = (ROOT / name).read_bytes()
+        assert b"\r\n" in data and data.count(b"\n") == data.count(b"\r\n"), name
+        assert b".venv\\Scripts\\python.exe" in data and b'cd /d "%~dp0"' in data
+    assert b"py -3.12" in (ROOT / "setup_windows.bat").read_bytes()
+    assert "*.bat text eol=crlf" in (ROOT / ".gitattributes").read_text()
+
+
+def test_app_entry_point_adds_src_to_path():
+    """Hosted platforms install requirements.txt only; app.py must make src/ importable itself."""
+    import subprocess
+    import sys
+    code = (
+        "import sys, re; text = open('app.py', encoding='utf-8').read(); "
+        "prelude = text.split('from bioinsight')[0]; "
+        "prelude = re.sub(r'^import streamlit as st$', '', prelude, flags=re.M); "
+        "sys.path = [p for p in sys.path if 'src' not in p]; "
+        "g = {'__file__': 'app.py'}; exec(prelude, g); "
+        "import pathlib; want = pathlib.Path('app.py').resolve().parent / 'src'; "
+        "assert pathlib.Path(sys.path[0]) == want, sys.path[0]"
+    )
+    subprocess.run([sys.executable, "-c", code], cwd=ROOT, check=True)

@@ -16,33 +16,33 @@ settings = get_settings()
 apply_theme()
 
 
-@st.cache_data(show_spinner="Loading expression data...")
+@st.cache_data(max_entries=16, show_spinner="Loading expression data...")
 def load(genes_path: str, samples_path: str, mtime: float) -> tuple[pd.DataFrame, pd.DataFrame]:
     genes = pd.read_parquet(genes_path)
     samples = pd.read_parquet(samples_path)
     return genes, samples
 
 
-@st.cache_data(show_spinner="Summarising samples...")
+@st.cache_data(max_entries=16, show_spinner="Summarising samples...")
 def cached_summaries(genes_path: str, samples_path: str, mtime: float):
     genes, samples = load(genes_path, samples_path, mtime)
     return (eda.class_summary(samples), eda.sample_summary(genes, samples),
             eda.missing_summary(genes), eda.group_histograms(genes, samples))
 
 
-@st.cache_data(show_spinner="Running PCA...")
+@st.cache_data(max_entries=16, show_spinner="Running PCA...")
 def cached_pca(genes_path: str, samples_path: str, mtime: float, n_genes: int, scale: bool):
     genes, samples = load(genes_path, samples_path, mtime)
     return eda.run_pca(genes, samples, n_genes=n_genes, n_components=10, scale=scale)
 
 
-@st.cache_data(show_spinner="Computing sample correlations...")
+@st.cache_data(max_entries=16, show_spinner="Computing sample correlations...")
 def cached_corr(genes_path: str, samples_path: str, mtime: float, n_genes: int):
     genes, _ = load(genes_path, samples_path, mtime)
     return eda.sample_correlation(genes, n_genes)
 
 
-@st.cache_data(show_spinner="Checking for unusual samples...")
+@st.cache_data(max_entries=16, show_spinner="Checking for unusual samples...")
 def cached_outliers(genes_path: str, samples_path: str, mtime: float):
     genes, samples = load(genes_path, samples_path, mtime)
     pca = eda.run_pca(genes, samples, n_genes=1000, n_components=5)

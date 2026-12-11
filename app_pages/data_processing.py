@@ -90,5 +90,6 @@ manifest = load_manifest(settings.paths["raw_data"])
 files = [r for r in manifest.values() if r["accession"] in (dataset.accession, dataset.platform)]
 if files:
     with st.expander("Source files and checksums"):
-        st.dataframe(pd.DataFrame(files)[["path", "url", "size_bytes", "sha256", "downloaded_at"]],
+        # reindex: an older or hand-edited manifest may lack a column; show it empty instead of failing
+        st.dataframe(pd.DataFrame(files).reindex(columns=["path", "url", "size_bytes", "sha256", "downloaded_at"]),
                      hide_index=True, width="stretch")
